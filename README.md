@@ -31,7 +31,12 @@ flutter analyze && flutter test
 # Émulateur Android : le PC se joint par 10.0.2.2 (valeur par défaut)
 flutter run -t lib/main_local.dart
 
-# Vrai téléphone : donnez l'adresse IP du PC sur le Wi-Fi (le même réseau que le téléphone)
+# Vrai téléphone en USB : redirigez les ports, puis utilisez l'hôte 0.0.0.0
+# (127.0.0.1 est remplacé en silence par 10.0.2.2 sur Android, qui n'existe pas sur un vrai téléphone)
+adb reverse tcp:8080 tcp:8080 && adb reverse tcp:9099 tcp:9099 && adb reverse tcp:5001 tcp:5001 && adb reverse tcp:9199 tcp:9199
+flutter run -t lib/main_local.dart --dart-define=EMULATOR_HOST=0.0.0.0
+
+# Vrai téléphone en Wi-Fi : l'adresse IP du PC sur le même réseau
 flutter run -t lib/main_local.dart --dart-define=EMULATOR_HOST=192.168.1.20
 ```
 

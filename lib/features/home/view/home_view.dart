@@ -2,34 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/network_injection_container.dart';
+import '../../../core/preferences/app_preferences.dart';
 import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/repositories/auth_repository.dart';
+import '../repositories/home_repository.dart';
 import '../view_model/home_view_model.dart';
+import '../widgets/account_card.dart';
+import '../widgets/home_header.dart';
+import '../widgets/info_banner.dart';
+import '../widgets/shortcut_tile.dart';
+import '../widgets/transaction_tile.dart';
 
-/// Accueil provisoire, remplacé par l'accueil de la maquette dans `feat/home`.
+/// Écrans 7, 8 et 9 : l'accueil, dans ses trois états.
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  const HomeView({this.onSeeAllTransactions, this.viewModel, super.key});
+
+  /// « Voir tout » : ouvre l'onglet Historique.
+  final VoidCallback? onSeeAllTransactions;
+
+  /// Pour les tests ; sinon créé avec les dépôts de l'app.
+  final HomeViewModel? viewModel;
 
   @override
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   late final HomeViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = HomeViewModel(repository: sl<AuthRepository>())..load();
+    _viewModel =
+        widget.viewModel ??
+        HomeViewModel(
+          auth: sl<AuthRepository>(),
+          home: sl<HomeRepository>(),
+          preferences: sl<AppPreferences>(),
+        );
+    WidgetsBinding.instance.addObserver(this);
+    _viewModel.load();
+  }
+
+  /// Au retour dans l'app (solde crédité par l'admin, paiement reçu…), on relit tout.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _viewModel.load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _viewModel.dispose();
     super.dispose();
   }
+
+  void _soon(String title) => push(Routes.comingSoon, arguments: title);
 
   @override
   Widget build(BuildContext context) {
@@ -37,53 +67,199 @@ class _HomeViewState extends State<HomeView> {
       value: _viewModel,
       child: Consumer<HomeViewModel>(
         builder: (context, vm, _) {
-          final profile = vm.profile;
-          return Scaffold(
-            appBar: AppBar(title: const Text('2W')),
-            body: Padding(
-              padding: const EdgeInsets.all(24),
-              child: vm.isLoading && profile == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Bonjour ${profile?.name ?? ''}',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Votre ID : ${profile?.userCode ?? ''}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Solde : ${profile?.balance ?? 0} FCFA',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const Spacer(),
-                        OutlinedButton(
-                          key: const ValueKey('logout'),
-                          onPressed: () async {
-                            await vm.signOut();
-                            offAll(Routes.login);
-                          },
-                          child: const Text('Se déconnecter'),
-                        ),
-                      ],
+          if (!vm.hasLoaded) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return SafeArea(
+            child: RefreshIndicator(
+              onRefresh: vm.load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  HomeHeader(
+                    name: vm.profile?.name ?? '',
+                    unreadCount: vm.unreadCount,
+                    onNotifications: () => _soon('Notifications'),
+                  ),
+                  if (vm.isOffline) ...[
+                    const SizedBox(height: 12),
+                    const _OfflineNotice(),
+                  ],
+                  const SizedBox(height: 16),
+                  AccountCard(
+                    state: vm.accountState,
+                    balance: vm.profile?.balance ?? 0,
+                    balanceHidden: vm.balanceHidden,
+                    onToggleBalance: vm.toggleBalance,
+                    userCode: vm.profile?.userCode ?? '',
+                    merchantCode: vm.merchant?.merchantCode,
+                    onQr: () => _soon('Mon QR code'),
+                  ),
+                  if (vm.accountState == HomeAccountState.merchantPending) ...[
+                    const SizedBox(height: 12),
+                    PendingBanner(shopName: vm.merchant?.shopName ?? ''),
+                  ],
+                  if (vm.hasZeroBalance) ...[
+                    const SizedBox(height: 12),
+                    const InfoBanner(
+                      message:
+                          'Votre solde est de 0 FCFA. World-Wallet va créditer '
+                          'votre compte.',
                     ),
+                  ],
+                  const SizedBox(height: 20),
+                  _Shortcuts(
+                    validatedMerchant:
+                        vm.accountState == HomeAccountState.merchantValidated,
+                    onSoon: _soon,
+                  ),
+                  const SizedBox(height: 24),
+                  _TransactionsSection(
+                    viewModel: vm,
+                    onSeeAll: widget.onSeeAllTransactions,
+                    onOpen: () => _soon('Détail de la transaction'),
+                  ),
+                ],
+              ),
             ),
           );
         },
       ),
+    );
+  }
+}
+
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      key: ValueKey('offline_notice'),
+      children: [
+        Icon(Icons.cloud_off_outlined, size: 16, color: AppColors.textMuted),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Hors ligne : dernières données connues.',
+            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({required this.validatedMerchant, required this.onSoon});
+
+  final bool validatedMerchant;
+  final void Function(String title) onSoon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = <Widget>[
+      ShortcutTile(
+        icon: Icons.qr_code_scanner_rounded,
+        label: 'Payer\nQR code',
+        onTap: () => onSoon('Scanner le QR code'),
+      ),
+      ShortcutTile(
+        icon: Icons.keyboard_alt_outlined,
+        label: 'Saisie\nID',
+        onTap: () => onSoon("Saisie de l'ID marchand"),
+      ),
+      ShortcutTile(
+        icon: Icons.bar_chart_rounded,
+        label: 'Budget',
+        onTap: () => onSoon('Budget'),
+      ),
+      ShortcutTile(
+        icon: Icons.swap_horiz_rounded,
+        label: 'Transférer',
+        badge: 'Indisponible',
+        onTap: () {},
+      ),
+      // Un marchand déjà validé n'a plus besoin du formulaire d'inscription marchand.
+      if (!validatedMerchant)
+        ShortcutTile(
+          icon: Icons.storefront_outlined,
+          label: 'Onboarding\nmarchand',
+          onTap: () => onSoon('Devenir marchand'),
+        ),
+      ShortcutTile(
+        icon: Icons.ios_share_rounded,
+        label: 'Partager\nQR code',
+        onTap: () => onSoon('Mon QR code'),
+      ),
+    ];
+
+    return GridView.count(
+      crossAxisCount: 3,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 0.95,
+      children: tiles,
+    );
+  }
+}
+
+class _TransactionsSection extends StatelessWidget {
+  const _TransactionsSection({
+    required this.viewModel,
+    required this.onSeeAll,
+    required this.onOpen,
+  });
+
+  final HomeViewModel viewModel;
+  final VoidCallback? onSeeAll;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = viewModel.transactions;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Transactions',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('see_all'),
+              onPressed: onSeeAll,
+              child: const Text(
+                'Voir tout',
+                style: TextStyle(color: AppColors.primaryDark),
+              ),
+            ),
+          ],
+        ),
+        if (items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Text(
+              "Aucune transaction pour l'instant.",
+              key: ValueKey('no_transactions'),
+              style: TextStyle(color: AppColors.textMuted),
+            ),
+          )
+        else
+          for (final item in items)
+            TransactionTile(item: item, now: viewModel.now, onTap: onOpen),
+      ],
     );
   }
 }
