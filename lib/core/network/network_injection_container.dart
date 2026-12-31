@@ -6,8 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/repositories/auth_repository.dart';
 import '../../features/auth/repositories/auth_repository_impl.dart';
+import '../../features/home/repositories/home_repository.dart';
+import '../../features/home/repositories/home_repository_impl.dart';
 import '../environnement/environment.dart';
 import '../hive/local_cache.dart';
+import '../preferences/app_preferences.dart';
 import '../storage/cache_key_store.dart';
 import 'functions_client.dart';
 
@@ -31,6 +34,10 @@ Future<void> initDependencies(Environment environment) async {
   sl
     ..registerSingleton<SharedPreferences>(
       await SharedPreferences.getInstance(),
+    )
+    ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
+    ..registerLazySingleton<HomeRepository>(
+      () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
     )
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(

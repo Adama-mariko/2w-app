@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/amount_format.dart';
+import '../../../core/utils/date_format.dart';
+import '../models/transaction_item.dart';
+
+/// Une ligne de « Transactions » : sens, autre partie, type · date, montant signé.
+class TransactionTile extends StatelessWidget {
+  const TransactionTile({
+    required this.item,
+    required this.now,
+    required this.onTap,
+    super.key,
+  });
+
+  final TransactionItem item;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = item.isCredit ? AppColors.credit : AppColors.debit;
+    final sign = item.isCredit ? '+' : '−';
+    final when = formatRelativeDay(item.createdAt, now: now);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: 0.12),
+              ),
+              child: Icon(
+                item.isCredit
+                    ? Icons.arrow_downward_rounded
+                    : Icons.arrow_upward_rounded,
+                color: color,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title.isEmpty ? '—' : item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${item.label} · $when',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '$sign${formatFcfaShort(item.amount)}',
+              style: TextStyle(fontWeight: FontWeight.w800, color: color),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -10,7 +10,8 @@ import '../../features/auth/view/new_pin_view.dart';
 import '../../features/auth/view/pin_incorrect_view.dart';
 import '../../features/auth/view/register_view.dart';
 import '../../features/auth/view_model/splash_view_model.dart';
-import '../../features/home/view/home_view.dart';
+import '../../features/shell/view/coming_soon_view.dart';
+import '../../features/shell/view/main_shell.dart';
 import '../../features/splash/view/splash_view.dart';
 import '../network/network_injection_container.dart';
 
@@ -28,6 +29,7 @@ class Routes {
   static const String accountLocked = '/account-locked';
   static const String accountBlocked = '/account-blocked';
   static const String home = '/home';
+  static const String comingSoon = '/coming-soon';
 }
 
 String? _text(Object? value) => value is String ? value : null;
@@ -71,5 +73,9 @@ final List<GetPage<dynamic>> appPages = [
     page: () => AccountLockedView(lockedUntilMs: Get.arguments as int?),
   ),
   GetPage(name: Routes.accountBlocked, page: () => const AccountBlockedView()),
-  GetPage(name: Routes.home, page: () => const HomeView()),
+  GetPage(name: Routes.home, page: () => const MainShell()),
+  GetPage(
+    name: Routes.comingSoon,
+    page: () => ComingSoonView(title: _text(Get.arguments) ?? ''),
+  ),
 ];
