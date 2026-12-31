@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/network_injection_container.dart';
@@ -61,6 +62,17 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   void _soon(String title) => push(Routes.comingSoon, arguments: title);
 
+  /// Onboarding marchand : formulaire s'il n'y a pas de demande, sinon son état.
+  /// Au retour, on relit tout : la demande a pu être envoyée.
+  Future<void> _openMerchantSpace() async {
+    final merchant = _viewModel.merchant;
+    await Get.toNamed<void>(
+      merchant == null ? Routes.becomeMerchant : Routes.merchantStatus,
+      arguments: merchant,
+    );
+    if (mounted) await _viewModel.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
@@ -114,6 +126,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     validatedMerchant:
                         vm.accountState == HomeAccountState.merchantValidated,
                     onSoon: _soon,
+                    onMerchantSpace: _openMerchantSpace,
                   ),
                   const SizedBox(height: 24),
                   _TransactionsSection(
@@ -153,10 +166,15 @@ class _OfflineNotice extends StatelessWidget {
 }
 
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.validatedMerchant, required this.onSoon});
+  const _Shortcuts({
+    required this.validatedMerchant,
+    required this.onSoon,
+    required this.onMerchantSpace,
+  });
 
   final bool validatedMerchant;
   final void Function(String title) onSoon;
+  final VoidCallback onMerchantSpace;
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +205,7 @@ class _Shortcuts extends StatelessWidget {
         ShortcutTile(
           icon: Icons.storefront_outlined,
           label: 'Onboarding\nmarchand',
-          onTap: () => onSoon('Devenir marchand'),
+          onTap: onMerchantSpace,
         ),
       ShortcutTile(
         icon: Icons.ios_share_rounded,
