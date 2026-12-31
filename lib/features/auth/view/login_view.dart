@@ -86,90 +86,100 @@ class _LoginViewState extends State<LoginView> {
           final error = vm.error;
           return Scaffold(
             body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Bon retour 👋',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
+              // Défilable : le clavier système ou un petit écran ne coupent plus le PIN.
+              child: CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Bon retour 👋',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          if (widget.message != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              widget.message!,
+                              style: const TextStyle(
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 28),
+                          const Text(
+                            'Numéro de téléphone',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          PhoneField(
+                            key: const ValueKey('login_phone'),
+                            textInputAction: TextInputAction.done,
+                            onChanged: vm.setPhone,
+                          ),
+                          const SizedBox(height: 24),
+                          const Center(
+                            child: Text(
+                              'Votre code PIN',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          PinDots(
+                            filled: vm.pin.length,
+                            hasError: error != null && _showInline(error),
+                          ),
+                          SizedBox(
+                            height: 44,
+                            child: Center(
+                              child: vm.isLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                      ),
+                                    )
+                                  : (error != null && _showInline(error))
+                                  ? AuthErrorText(error.message)
+                                  : null,
+                            ),
+                          ),
+                          const Spacer(),
+                          PinPad(
+                            enabled: !vm.isLoading,
+                            onDigit: vm.addDigit,
+                            onDelete: vm.deleteDigit,
+                          ),
+                          Center(
+                            child: TextButton(
+                              onPressed: () => push(Routes.forgotPin),
+                              child: const Text(
+                                'PIN oublié ?',
+                                style: TextStyle(color: AppColors.primaryDark),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    if (widget.message != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.message!,
-                        style: const TextStyle(color: AppColors.primaryDark),
-                      ),
-                    ],
-                    const SizedBox(height: 28),
-                    const Text(
-                      'Numéro de téléphone',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    PhoneField(
-                      key: const ValueKey('login_phone'),
-                      textInputAction: TextInputAction.done,
-                      onChanged: vm.setPhone,
-                    ),
-                    const SizedBox(height: 24),
-                    const Center(
-                      child: Text(
-                        'Votre code PIN',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    PinDots(
-                      filled: vm.pin.length,
-                      hasError: error != null && _showInline(error),
-                    ),
-                    SizedBox(
-                      height: 44,
-                      child: Center(
-                        child: vm.isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                ),
-                              )
-                            : (error != null && _showInline(error))
-                            ? AuthErrorText(error.message)
-                            : null,
-                      ),
-                    ),
-                    const Spacer(),
-                    PinPad(
-                      enabled: !vm.isLoading,
-                      onDigit: vm.addDigit,
-                      onDelete: vm.deleteDigit,
-                    ),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => push(Routes.forgotPin),
-                        child: const Text(
-                          'PIN oublié ?',
-                          style: TextStyle(color: AppColors.primaryDark),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           );
