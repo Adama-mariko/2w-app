@@ -144,6 +144,14 @@ void main() {
       expect(phoneText(tester), '90 12 34 56');
     });
 
+    testWidgets('le drapeau et +228 sont visibles sans toucher au champ', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const RegisterView()));
+
+      expect(find.text('🇹🇬 +228'), findsOneWidget);
+    });
+
     testWidgets('limite le numéro à 8 chiffres', (tester) async {
       await tester.pumpWidget(app(const RegisterView()));
 

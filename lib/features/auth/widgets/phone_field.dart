@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/phone_utils.dart';
 
 /// Champ « Numéro de téléphone » : +228 fixe, 8 chiffres groupés par deux.
@@ -34,7 +35,15 @@ class PhoneField extends StatelessWidget {
       onSubmitted: onSubmitted,
       decoration: const InputDecoration(
         hintText: '90 12 34 56',
-        prefixText: '🇹🇬 ${AppConfig.countryPrefix}  ',
+        // `prefixIcon` reste visible même champ vide et non sélectionné (`prefixText` non).
+        prefixIcon: Padding(
+          padding: EdgeInsets.only(left: 16, right: 10),
+          child: Text(
+            '🇹🇬 ${AppConfig.countryPrefix}',
+            style: TextStyle(fontSize: 16, color: AppColors.ink),
+          ),
+        ),
+        prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
       ),
     );
   }
