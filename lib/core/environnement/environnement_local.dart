@@ -22,9 +22,12 @@ class EnvironnementLocal extends Environment {
   EmulatorConfig get emulator => const EmulatorConfig(host: _host);
 
   /// Projet fictif `demo-2w` : rien ne peut partir vers Google.
+  ///
+  /// La clé est fausse mais doit avoir la forme d'une vraie clé Google (« A » + 38 caractères) :
+  /// sans cela Android refuse de démarrer Firebase (« Please set a valid API key »).
   @override
   FirebaseOptions get firebaseOptions => const FirebaseOptions(
-    apiKey: 'demo-api-key',
+    apiKey: 'AIzaSyDemo2wLocalEmulatorKey00000000000',
     appId: '1:000000000000:android:0000000000000000',
     messagingSenderId: '000000000000',
     projectId: 'demo-2w',

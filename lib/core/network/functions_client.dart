@@ -32,7 +32,9 @@ class FunctionsClient {
             : <String, dynamic>{},
       );
     } on FirebaseFunctionsException catch (error) {
-      AppLogger.w('Appel $name refusé : ${error.code}');
+      AppLogger.w(
+        'Appel $name refusé : ${error.code} · ${error.message} · ${error.details}',
+      );
       return Left(NetworkError.fromFunctionsException(error));
     } on TimeoutException {
       AppLogger.w('Appel $name sans réponse');
