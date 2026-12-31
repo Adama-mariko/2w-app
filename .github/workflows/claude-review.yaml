@@ -1,0 +1,42 @@
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Clé absente
+        if: env.HAS_KEY != 'true'
+        run: echo "Secret ANTHROPIC_API_KEY absent : revue ignorée."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        if: env.HAS_KEY == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Fais la revue de cette pull request, en français. Lis d'abord CLAUDE.md.
+            Cherche les vrais problèmes : bugs, cas limites, failles de sécurité (soldes,
+            PIN, règles Firestore et Storage, secrets), régressions et tests manquants.
+            Ne commente ni le style ni les détails que le formateur ou le linter gèrent déjà.
+            Commente en ligne sur les lignes concernées, puis poste un résumé court.
+          claude_args: |
+            --max-turns 8
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

@@ -1,0 +1,8 @@
+# Qodo ne fait plus les revues de ce dépôt : elles sont faites par Claude
+# (voir .github/workflows/claude-review.yaml).
+[github_app]
+handle_pr_actions = []
+pr_commands = []
+handle_push_trigger = false
+push_commands = []
+feedback_on_draft_pr = false
