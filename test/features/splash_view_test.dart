@@ -11,7 +11,7 @@ void main() {
     );
 
     expect(find.text('2W'), findsOneWidget);
-    expect(find.text('Payez par QR code'), findsOneWidget);
+    expect(find.text('Payez et encaissez par QR code'), findsOneWidget);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.backgroundColor, AppColors.primary);
   });

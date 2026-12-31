@@ -13,6 +13,20 @@ void main() {
     expect(environment.isProduction, isFalse);
   });
 
+  test(
+    'local : les identifiants fictifs ont la forme que le SDK Android exige',
+    () {
+      final options = const EnvironnementLocal().firebaseOptions;
+
+      // Android (Firebase Installations) refuse une clé qui n'est pas « A » + 38 caractères.
+      expect(RegExp(r'^A[\w-]{38}$').hasMatch(options.apiKey), isTrue);
+      expect(
+        RegExp(r'^\d+:\d+:android:[0-9a-f]+$').hasMatch(options.appId),
+        isTrue,
+      );
+    },
+  );
+
   test('dev et prod : pas d\'émulateur, la production est bien marquée', () {
     expect(const EnvironnementDev().emulator, isNull);
     expect(const EnvironnementProd().emulator, isNull);
