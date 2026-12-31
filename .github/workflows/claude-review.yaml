@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Clé absente
         if: env.HAS_KEY != 'true'
-        run: echo "Secret ANTHROPIC_API_KEY absent : revue ignorée."
+        run: echo "Secret ANTHROPIC_API_KEY absent, revue ignorée."
       - uses: actions/checkout@v4
         if: env.HAS_KEY == 'true'
         with:
