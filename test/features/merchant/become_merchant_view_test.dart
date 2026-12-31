@@ -57,8 +57,6 @@ void main() {
     await tester.ensureVisible(find.byKey(ValueKey(key)));
     await tester.tap(find.byKey(ValueKey(key)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('source_gallery')));
-    await tester.pumpAndSettle();
   }
 
   bool sendEnabled(WidgetTester tester) =>
@@ -89,7 +87,7 @@ void main() {
       expect(find.text('CNI recto'), findsOneWidget);
       expect(find.text('CNI verso'), findsOneWidget);
       expect(find.text('Votre photo'), findsOneWidget);
-      expect(find.text('Prendre une photo'), findsOneWidget);
+      expect(find.text('Prendre une\nphoto'), findsNWidgets(3));
       expect(
         find.text("Vos documents ne sont visibles que par l'équipe 2W."),
         findsOneWidget,

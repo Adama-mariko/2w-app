@@ -67,9 +67,25 @@ class _NewPinViewState extends State<NewPinView> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.primaryBorder),
               ),
-              child: const Text(
-                '🔐 Votre PIN a été réinitialisé. Choisissez-en un nouveau.',
-                style: TextStyle(color: AppColors.primaryDark, height: 1.4),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.lock_reset_rounded,
+                    size: 20,
+                    color: AppColors.primaryDark,
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Votre PIN a été réinitialisé. Choisissez-en un nouveau.',
+                      style: TextStyle(
+                        color: AppColors.primaryDark,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -24,6 +24,29 @@ class BecomeMerchantView extends StatefulWidget {
   State<BecomeMerchantView> createState() => _BecomeMerchantViewState();
 }
 
+/// Les trois cartes, de gauche à droite, comme sur la maquette.
+const _pieces =
+    <({MerchantPiece piece, String key, IconData icon, String label})>[
+      (
+        piece: MerchantPiece.idFront,
+        key: 'piece_id_front',
+        icon: Icons.badge_outlined,
+        label: 'CNI recto',
+      ),
+      (
+        piece: MerchantPiece.idBack,
+        key: 'piece_id_back',
+        icon: Icons.badge_outlined,
+        label: 'CNI verso',
+      ),
+      (
+        piece: MerchantPiece.photo,
+        key: 'piece_photo',
+        icon: Icons.photo_camera_outlined,
+        label: 'Votre photo',
+      ),
+    ];
+
 class _BecomeMerchantViewState extends State<BecomeMerchantView> {
   late final BecomeMerchantViewModel _viewModel;
 
@@ -56,32 +79,9 @@ class _BecomeMerchantViewState extends State<BecomeMerchantView> {
     super.dispose();
   }
 
-  Future<void> _choose(MerchantPiece piece) async {
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const ValueKey('source_camera'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Prendre une photo'),
-              onTap: () => Navigator.pop(context, PhotoSource.camera),
-            ),
-            ListTile(
-              key: const ValueKey('source_gallery'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choisir dans la galerie'),
-              onTap: () => Navigator.pop(context, PhotoSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (source == null) return;
-    await _viewModel.pick(piece, source);
-  }
+  /// Ouvre directement l'appareil photo : arrière pour les CNI, avant pour le selfie.
+  Future<void> _capture(MerchantPiece piece) =>
+      _viewModel.pick(piece, PhotoSource.camera);
 
   @override
   Widget build(BuildContext context) {
@@ -128,58 +128,55 @@ class _BecomeMerchantViewState extends State<BecomeMerchantView> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                PieceTile(
-                  key: const ValueKey('piece_id_front'),
-                  icon: Icons.badge_outlined,
-                  label: 'CNI recto',
-                  actionLabel: 'Ajouter',
-                  bytes: vm.bytesOf(MerchantPiece.idFront),
-                  onTap: vm.isSubmitting
-                      ? () {}
-                      : () => _choose(MerchantPiece.idFront),
-                ),
-                const SizedBox(height: 10),
-                PieceTile(
-                  key: const ValueKey('piece_id_back'),
-                  icon: Icons.badge_outlined,
-                  label: 'CNI verso',
-                  actionLabel: 'Ajouter',
-                  bytes: vm.bytesOf(MerchantPiece.idBack),
-                  onTap: vm.isSubmitting
-                      ? () {}
-                      : () => _choose(MerchantPiece.idBack),
-                ),
-                const SizedBox(height: 10),
-                PieceTile(
-                  key: const ValueKey('piece_photo'),
-                  icon: Icons.photo_camera_outlined,
-                  label: 'Votre photo',
-                  actionLabel: 'Prendre une photo',
-                  bytes: vm.bytesOf(MerchantPiece.photo),
-                  onTap: vm.isSubmitting
-                      ? () {}
-                      : () => _choose(MerchantPiece.photo),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final piece in _pieces) ...[
+                        Expanded(
+                          child: PieceTile(
+                            key: ValueKey(piece.key),
+                            icon: piece.icon,
+                            label: piece.label,
+                            added: vm.has(piece.piece),
+                            onTap: vm.isSubmitting
+                                ? () {}
+                                : () => _capture(piece.piece),
+                          ),
+                        ),
+                        if (piece != _pieces.last) const SizedBox(width: 10),
+                      ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.lock_outline,
-                      size: 16,
-                      color: AppColors.textMuted,
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Vos documents ne sont visibles que par l\'équipe 2W.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textMuted,
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 18,
+                        color: Color(0xFF7A3A00),
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "Vos documents ne sont visibles que par l'équipe 2W.",
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.4,
+                            color: Color(0xFF7A3A00),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (vm.error != null) ...[
                   const SizedBox(height: 14),

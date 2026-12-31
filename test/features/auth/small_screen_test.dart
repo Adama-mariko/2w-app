@@ -42,7 +42,7 @@ void main() {
             title: 'Choisissez votre PIN',
             subtitle: '4 chiffres, à garder secret.',
             banner: const Text(
-              '🔐 Votre PIN a été réinitialisé. Choisissez-en un nouveau.',
+              'Votre PIN a été réinitialisé. Choisissez-en un nouveau.',
             ),
           ),
         ),

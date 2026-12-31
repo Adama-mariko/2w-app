@@ -1,109 +1,129 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Une pièce à fournir (CNI recto, CNI verso, photo) : vignette, état, action.
+/// Une pièce à fournir (CNI recto, CNI verso, photo), comme sur la maquette : une carte avec
+/// son icône. Pointillés gris tant qu'elle manque, bordure verte et « Ajoutée » ensuite.
 class PieceTile extends StatelessWidget {
   const PieceTile({
     required this.icon,
     required this.label,
-    required this.actionLabel,
-    required this.bytes,
+    required this.added,
     required this.onTap,
     super.key,
   });
 
   final IconData icon;
   final String label;
-
-  /// « Ajouter » ou « Prendre une photo » tant que la pièce manque.
-  final String actionLabel;
-  final Uint8List? bytes;
+  final bool added;
   final VoidCallback onTap;
 
-  bool get _added => bytes != null;
+  static const Color _addedBackground = Color(0xFFF3FBF6);
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: _added ? '$label, ajoutée' : '$label, $actionLabel',
+      label: added
+          ? '$label, ajoutée. Appuyer pour reprendre'
+          : '$label, à photographier',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: _added ? AppColors.primarySoft : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: _added ? AppColors.primaryBorder : AppColors.border,
-            ),
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: _added
-                      ? Image.memory(bytes!, fit: BoxFit.cover)
-                      : ColoredBox(
-                          color: AppColors.border,
-                          child: Icon(icon, color: AppColors.textMuted),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+        borderRadius: BorderRadius.circular(16),
+        child: CustomPaint(
+          painter: added ? null : const _DashedBorderPainter(),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 112),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            decoration: added
+                ? BoxDecoration(
+                    color: _addedBackground,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.credit, width: 2),
+                  )
+                : null,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 34,
+                    color: added ? AppColors.credit : AppColors.ink,
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (_added)
-                const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check_circle, size: 18, color: AppColors.credit),
-                    SizedBox(width: 4),
-                    Text(
-                      'Ajoutée',
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (added)
+                    const Row(
                       key: ValueKey('piece_added'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check, size: 16, color: AppColors.credit),
+                        SizedBox(width: 4),
+                        Text(
+                          'Ajoutée',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.credit,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    const Text(
+                      'Prendre une\nphoto',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.credit,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: AppColors.textMuted,
                       ),
                     ),
-                  ],
-                )
-              else
-                Flexible(
-                  child: Text(
-                    actionLabel,
-                    textAlign: TextAlign.end,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.primaryDark,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Cadre en pointillés gris arrondi.
+class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFCCCCCC)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16)),
+      );
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        canvas.drawPath(metric.extractPath(distance, distance + 6), paint);
+        distance += 11;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
