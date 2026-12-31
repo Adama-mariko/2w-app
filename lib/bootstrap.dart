@@ -24,7 +24,11 @@ Future<void> bootstrap(Environment environment) async {
   await Hive.initFlutter();
   await initDependencies(environment);
 
-  AppLogger.i('2W démarre (${environment.name})');
+  final emulator = environment.emulator;
+  AppLogger.i(
+    '2W démarre (${environment.name})'
+    '${emulator == null ? '' : ' · émulateurs sur ${emulator.host}'}',
+  );
   runApp(TwoWApp(environment: environment));
 }
 
