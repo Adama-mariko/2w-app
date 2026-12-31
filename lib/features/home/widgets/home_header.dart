@@ -10,36 +10,26 @@ String initialsOf(String name) {
   return result.isEmpty ? '2W' : result;
 }
 
-/// En-tête de l'accueil : photo (ou initiales), « 2W » et la cloche des notifications.
+/// En-tête de l'accueil, comme la maquette : « 2W » à gauche, puis la cloche des
+/// notifications et la photo de l'utilisateur (ses initiales à défaut) à droite.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     required this.name,
     required this.unreadCount,
     required this.onNotifications,
+    required this.onProfile,
     super.key,
   });
 
   final String name;
   final int unreadCount;
   final VoidCallback onNotifications;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        CircleAvatar(
-          key: const ValueKey('home_avatar'),
-          radius: 20,
-          backgroundColor: AppColors.primarySoft,
-          child: Text(
-            initialsOf(name),
-            style: const TextStyle(
-              color: AppColors.primaryDark,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
         const Text(
           '2W',
           style: TextStyle(
@@ -51,6 +41,27 @@ class HomeHeader extends StatelessWidget {
         ),
         const Spacer(),
         _Bell(count: unreadCount, onTap: onNotifications),
+        const SizedBox(width: 4),
+        Semantics(
+          button: true,
+          label: 'Mon profil',
+          child: InkWell(
+            key: const ValueKey('home_avatar'),
+            onTap: onProfile,
+            customBorder: const CircleBorder(),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: AppColors.primarySoft,
+              child: Text(
+                initialsOf(name),
+                style: const TextStyle(
+                  color: AppColors.primaryDark,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

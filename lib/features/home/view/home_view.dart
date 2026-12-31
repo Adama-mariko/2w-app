@@ -81,6 +81,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     name: vm.profile?.name ?? '',
                     unreadCount: vm.unreadCount,
                     onNotifications: () => _soon('Notifications'),
+                    onProfile: () => _soon('Mon profil'),
                   ),
                   if (vm.isOffline) ...[
                     const SizedBox(height: 12),

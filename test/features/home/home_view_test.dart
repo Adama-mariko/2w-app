@@ -176,6 +176,20 @@ void main() {
     expect(find.text('Onboarding\nmarchand'), findsNothing);
   });
 
+  testWidgets('en-tête : « 2W » à gauche, cloche puis photo à droite', (
+    tester,
+  ) async {
+    await show(tester);
+
+    final logo = tester.getTopLeft(find.text('2W').first).dx;
+    final bell = tester.getCenter(find.byKey(const ValueKey('home_bell'))).dx;
+    final avatar = tester
+        .getCenter(find.byKey(const ValueKey('home_avatar')))
+        .dx;
+    expect(logo, lessThan(bell));
+    expect(bell, lessThan(avatar));
+  });
+
   testWidgets('la cloche affiche les notifications non lues', (tester) async {
     home.unreadResponse = const Right(3);
     await show(tester);
