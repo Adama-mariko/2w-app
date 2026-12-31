@@ -60,6 +60,8 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
+  flutter_launcher_icons: 0.14.4
+  flutter_native_splash: ^2.2.16
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -102,3 +104,22 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Logo provisoire : remplacez les images de assets/branding/ par le logo de World-Wallet,
+# puis relancez `dart run flutter_launcher_icons` et `dart run flutter_native_splash:create`.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/icon.png
+  adaptive_icon_background: '#FF6B00'
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+
+flutter_native_splash:
+  color: '#FF6B00'
+  image: assets/branding/splash_logo.png
+  android: true
+  ios: false
+  web: false
+  android_12:
+    color: '#FF6B00'
+    image: assets/branding/splash_logo.png
