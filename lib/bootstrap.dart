@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'core/environnement/environment.dart';
+import 'core/localization/app_localization.dart';
 import 'core/logger/app_logger.dart';
 import 'core/network/network_injection_container.dart';
 import 'core/routes/routes.dart';
@@ -52,8 +53,9 @@ class TwoWApp extends StatelessWidget {
       title: '2W',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      locale: const Locale('fr'),
-      supportedLocales: const [Locale('fr')],
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       initialRoute: Routes.splash,
       getPages: appPages,
     );

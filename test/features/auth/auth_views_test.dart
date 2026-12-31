@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:two_w/core/localization/app_localization.dart';
 import 'package:two_w/core/theme/app_theme.dart';
 import 'package:two_w/features/auth/view/account_blocked_view.dart';
 import 'package:two_w/features/auth/view/account_locked_view.dart';
@@ -18,7 +19,13 @@ String phoneText(WidgetTester tester) => tester
     .controller
     .text;
 
-Widget app(Widget child) => MaterialApp(theme: AppTheme.light, home: child);
+Widget app(Widget child) => MaterialApp(
+  theme: AppTheme.light,
+  locale: appLocale,
+  supportedLocales: appSupportedLocales,
+  localizationsDelegates: appLocalizationsDelegates,
+  home: child,
+);
 
 void main() {
   group('PinPad', () {
@@ -75,6 +82,42 @@ void main() {
   });
 
   group('RegisterView', () {
+    testWidgets('l\'app en français ne plante pas sur un champ de saisie', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const RegisterView()));
+      await tester.tap(find.byKey(const ValueKey('register_name')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const ValueKey('register_name')),
+        'Kofi',
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final context = tester.element(find.byType(RegisterView));
+      expect(MaterialLocalizations.of(context).okButtonLabel, 'OK');
+      expect(Localizations.localeOf(context), appLocale);
+    });
+
+    testWidgets('l\'app en français ne plante pas sur un champ de saisie', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const RegisterView()));
+      await tester.tap(find.byKey(const ValueKey('register_name')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const ValueKey('register_name')),
+        'Kofi',
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final context = tester.element(find.byType(RegisterView));
+      expect(MaterialLocalizations.of(context).okButtonLabel, 'OK');
+      expect(Localizations.localeOf(context), appLocale);
+    });
+
     testWidgets('Continuer reste grisé tant que le formulaire est incomplet', (
       tester,
     ) async {
