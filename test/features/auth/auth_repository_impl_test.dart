@@ -124,6 +124,51 @@ void main() {
     });
   });
 
+  group('phoneHasAccount', () {
+    test('interroge checkPhone et lit exists', () async {
+      when(
+        () => functions.call('checkPhone', any()),
+      ).thenAnswer((_) async => ok({'exists': true}));
+
+      final result = await build().phoneHasAccount('+22890123456');
+
+      expect(result, const Right<NetworkError, bool>(true));
+      verify(
+        () => functions.call('checkPhone', {'phone': '+22890123456'}),
+      ).called(1);
+    });
+
+    test('numéro sans compte : faux', () async {
+      when(
+        () => functions.call('checkPhone', any()),
+      ).thenAnswer((_) async => ok({'exists': false}));
+
+      final result = await build().phoneHasAccount('+22891111111');
+
+      expect(result, const Right<NetworkError, bool>(false));
+    });
+
+    test('réponse inattendue : faux, jamais « vrai » par erreur', () async {
+      when(
+        () => functions.call('checkPhone', any()),
+      ).thenAnswer((_) async => ok({}));
+
+      final result = await build().phoneHasAccount('+22891111111');
+
+      expect(result, const Right<NetworkError, bool>(false));
+    });
+
+    test('erreur réseau transmise', () async {
+      when(
+        () => functions.call('checkPhone', any()),
+      ).thenAnswer((_) async => Left(NetworkError.unavailable()));
+
+      final result = await build().phoneHasAccount('+22890123456');
+
+      expect(result.isLeft(), isTrue);
+    });
+  });
+
   group('register', () {
     test('crée le compte et renvoie le profil', () async {
       when(() => functions.call('register', any())).thenAnswer(

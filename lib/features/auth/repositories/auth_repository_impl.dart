@@ -36,6 +36,12 @@ class AuthRepositoryImpl implements AuthRepository {
   bool get hasAccountOnDevice => preferences.getBool(_hasAccountKey) ?? false;
 
   @override
+  Future<Either<NetworkError, bool>> phoneHasAccount(String phone) async {
+    final response = await functions.call('checkPhone', {'phone': phone});
+    return response.map((data) => data['exists'] == true);
+  }
+
+  @override
   Future<Either<NetworkError, UserProfile>> register({
     required String name,
     required String phone,

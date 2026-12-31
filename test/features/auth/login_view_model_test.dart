@@ -25,9 +25,8 @@ void main() {
   }
 
   test('envoie le numéro au format international puis le PIN', () async {
-    vm
-      ..setPhone('90 12 34 56')
-      ..continueToPin();
+    vm.setPhone('90 12 34 56');
+    await vm.continueToPin();
     await enter('1234');
 
     expect(repository.loginCalls, [
@@ -37,18 +36,16 @@ void main() {
     expect(vm.pin, isEmpty);
   });
 
-  test('on ne passe au PIN qu\'avec un numéro de 8 chiffres', () {
+  test('on ne passe au PIN qu\'avec un numéro de 8 chiffres', () async {
     expect(vm.step, LoginStep.phone);
     expect(vm.canContinue, isFalse);
 
-    vm
-      ..setPhone('90 12')
-      ..continueToPin();
+    vm.setPhone('90 12');
+    await vm.continueToPin();
     expect(vm.step, LoginStep.phone);
 
-    vm
-      ..setPhone('90 12 34 56')
-      ..continueToPin();
+    vm.setPhone('90 12 34 56');
+    await vm.continueToPin();
     expect(vm.canContinue, isTrue);
     expect(vm.step, LoginStep.pin);
   });
@@ -64,26 +61,28 @@ void main() {
     },
   );
 
-  test('changer de numéro revient à la première étape et efface le PIN', () {
-    vm
-      ..setPhone('90123456')
-      ..continueToPin()
-      ..addDigit('1')
-      ..addDigit('2')
-      ..changePhone();
+  test(
+    'changer de numéro revient à la première étape et efface le PIN',
+    () async {
+      vm.setPhone('90123456');
+      await vm.continueToPin();
+      vm
+        ..addDigit('1')
+        ..addDigit('2')
+        ..changePhone();
 
-    expect(vm.step, LoginStep.phone);
-    expect(vm.pin, isEmpty);
-    expect(vm.phone, '90123456');
-  });
+      expect(vm.step, LoginStep.phone);
+      expect(vm.pin, isEmpty);
+      expect(vm.phone, '90123456');
+    },
+  );
 
   test('le PIN accepté sert une seule fois (nouveau PIN)', () async {
     repository.loginResponse = const Right(
       LoginResult(profile: testProfile, mustChangePin: true),
     );
-    vm
-      ..setPhone('90123456')
-      ..continueToPin();
+    vm.setPhone('90123456');
+    await vm.continueToPin();
     await enter('4321');
 
     expect(vm.result?.mustChangePin, isTrue);
@@ -99,9 +98,8 @@ void main() {
         extras: {'attemptsLeft': 2},
       ),
     );
-    vm
-      ..setPhone('90123456')
-      ..continueToPin();
+    vm.setPhone('90123456');
+    await vm.continueToPin();
     await enter('0000');
 
     expect(events.single.$1, RessourceViewModelEventType.error);
@@ -110,9 +108,8 @@ void main() {
   });
 
   test('saisie ignorée au-delà de 4 chiffres', () async {
-    vm
-      ..setPhone('90123456')
-      ..continueToPin();
+    vm.setPhone('90123456');
+    await vm.continueToPin();
     await enter('123456');
     expect(repository.loginCalls, hasLength(1));
   });

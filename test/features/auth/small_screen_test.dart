@@ -71,7 +71,7 @@ void main() {
     );
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('login_continue')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
     expect(tester.takeException(), isNull);
 

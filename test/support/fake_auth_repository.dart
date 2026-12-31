@@ -23,6 +23,9 @@ class FakeAuthRepository implements AuthRepository {
   Either<NetworkError, Unit> changePinResponse = const Right(unit);
   Either<NetworkError, UserProfile> profileResponse = const Right(testProfile);
 
+  Either<NetworkError, bool> phoneExistsResponse = const Right(true);
+
+  final List<String> phoneChecks = [];
   final List<Map<String, String>> loginCalls = [];
   final List<Map<String, String>> registerCalls = [];
   final List<Map<String, String>> changePinCalls = [];
@@ -33,6 +36,12 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   bool get hasAccountOnDevice => accountOnDevice;
+
+  @override
+  Future<Either<NetworkError, bool>> phoneHasAccount(String phone) async {
+    phoneChecks.add(phone);
+    return phoneExistsResponse;
+  }
 
   @override
   Future<Either<NetworkError, UserProfile>> register({

@@ -36,12 +36,33 @@ class LoginViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// Étape 1 terminée : le numéro est bon, on passe au PIN.
-  void continueToPin() {
-    if (!canContinue || _step == LoginStep.pin) return;
-    _step = LoginStep.pin;
-    _pin = '';
-    _error = null;
+  /// Vrai quand le serveur a répondu que ce numéro n'a aucun compte.
+  bool get hasNoAccount => _error?.id == noAccountId;
+
+  static const String noAccountId = 'no_account';
+
+  /// Étape 1 terminée : le serveur confirme que le compte existe, on passe au PIN.
+  Future<void> continueToPin() async {
+    if (!canContinue || isLoading || _step == LoginStep.pin) return;
+
+    setLoading(true);
+    final response = await repository.phoneHasAccount(
+      toInternationalPhone(_phone),
+    );
+    setLoading(false);
+
+    response.fold((error) => _error = error, (exists) {
+      if (exists) {
+        _step = LoginStep.pin;
+        _pin = '';
+        _error = null;
+      } else {
+        _error = const NetworkError(
+          id: noAccountId,
+          message: 'Aucun compte 2W avec ce numéro.',
+        );
+      }
+    });
     notifyListeners();
   }
 

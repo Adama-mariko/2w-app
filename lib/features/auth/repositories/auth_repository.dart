@@ -12,6 +12,9 @@ abstract class AuthRepository {
   /// Vrai quand un compte a déjà été créé ou ouvert sur ce téléphone (écran de départ).
   bool get hasAccountOnDevice;
 
+  /// Vrai quand ce numéro (format international) a un compte 2W.
+  Future<Either<NetworkError, bool>> phoneHasAccount(String phone);
+
   Future<Either<NetworkError, UserProfile>> register({
     required String name,
     required String phone,

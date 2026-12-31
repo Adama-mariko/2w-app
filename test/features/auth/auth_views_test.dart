@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart' show Right;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:two_w/core/localization/app_localization.dart';
@@ -278,7 +279,7 @@ void loginViewTests() {
       );
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('login_continue')));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Votre code PIN'), findsOneWidget);
       expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
@@ -286,6 +287,31 @@ void loginViewTests() {
       expect(find.text('+228 90 12 34 56'), findsOneWidget);
       expect(find.byKey(const ValueKey('login_continue')), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
+    });
+
+    testWidgets('numéro sans compte : message et bouton « Créer mon compte »', (
+      tester,
+    ) async {
+      final repository = FakeAuthRepository()
+        ..phoneExistsResponse = const Right(false);
+      await sl.reset();
+      sl.registerSingleton<AuthRepository>(repository);
+
+      await tester.pumpWidget(app(const LoginView()));
+      await tester.enterText(
+        find.byKey(const ValueKey('login_phone')),
+        '91111111',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('login_continue')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aucun compte 2W avec ce numéro.'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('login_create_account')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('pin_key_5')), findsNothing);
     });
 
     testWidgets('le numéro affiché permet de revenir à l\'étape 1', (
@@ -298,7 +324,7 @@ void loginViewTests() {
       );
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('login_continue')));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('login_change_phone')));
       await tester.pump();

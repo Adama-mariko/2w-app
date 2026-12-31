@@ -159,12 +159,35 @@ class _PhoneStep extends StatelessWidget {
           onChanged: viewModel.setPhone,
           onSubmitted: (_) => viewModel.continueToPin(),
         ),
+        if (viewModel.error != null) ...[
+          const SizedBox(height: 12),
+          AuthErrorText(viewModel.error!.message),
+        ],
         const SizedBox(height: 24),
         FilledButton(
           key: const ValueKey('login_continue'),
-          onPressed: viewModel.canContinue ? viewModel.continueToPin : null,
-          child: const Text('Se connecter'),
+          onPressed: viewModel.canContinue && !viewModel.isLoading
+              ? viewModel.continueToPin
+              : null,
+          child: viewModel.isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Se connecter'),
         ),
+        if (viewModel.hasNoAccount) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            key: const ValueKey('login_create_account'),
+            onPressed: () => offAll(Routes.register),
+            child: const Text('Créer mon compte'),
+          ),
+        ],
         const Spacer(),
         Center(
           child: TextButton(
