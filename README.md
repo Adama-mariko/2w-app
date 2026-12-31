@@ -15,12 +15,51 @@ Application Android en Flutter : le client scanne un QR et paie avec son PIN, le
 
 ## Lancer
 
-Flutter 3.44 ou plus.
+Flutter 3.44 ou plus, et un téléphone Android (ou un émulateur).
 
 ```bash
 flutter pub get
-flutter run
-flutter test
+flutter analyze && flutter test
 ```
+
+### En local, sans projet Firebase
+
+1. Dans `2w-api`, lancez les émulateurs : `firebase emulators:start`.
+2. Lancez l'app sur le point d'entrée `main_local.dart`.
+
+```bash
+# Émulateur Android : le PC se joint par 10.0.2.2 (valeur par défaut)
+flutter run -t lib/main_local.dart
+
+# Vrai téléphone : donnez l'adresse IP du PC sur le Wi-Fi (le même réseau que le téléphone)
+flutter run -t lib/main_local.dart --dart-define=EMULATOR_HOST=192.168.1.20
+```
+
+L'app se branche alors sur le projet fictif `demo-2w` : rien ne part vers Google.
+
+### Projets Firebase réels
+
+`main_dev.dart` (projet de test) et `main_prod.dart` (projet livré) lisent `android/app/google-services.json`, que vous téléchargez dans la console Firebase. Ce fichier n'est jamais committé.
+
+## Architecture
+
+Même logique que l'app Jeko, en plus léger :
+
+```
+lib/
+  bootstrap.dart, main_local.dart, main_dev.dart, main_prod.dart
+  core/
+    environnement/   local (émulateurs), dev, prod
+    network/         FunctionsClient, NetworkError {id, message, extras}, injection get_it
+    hive/            LocalCache : cache chiffré, lu hors connexion
+    storage/         clé de chiffrement dans le coffre sécurisé d'Android
+    routes/  theme/  logger/  common/view_models/
+  features/<fonctionnalité>/
+    models/  repositories/  view_model/  view/  widgets/
+```
+
+- **MVVM** : `Provider` + `ChangeNotifier`, un `ViewModel` par écran qui prévient la vue par `onEvent`.
+- **Dépôts** : une interface abstraite et son implémentation, qui renvoient `Either<NetworkError, T>` (`dartz`).
+- **Hors connexion** : les données lues sont copiées dans `LocalCache` (Hive chiffré) avec leur date. Sans réseau, l'app les affiche en lecture seule avec « Dernière mise à jour ». Le PIN n'est jamais stocké, et payer exige le réseau : le serveur reste seul juge du solde et des plafonds. Le cache est vidé à la déconnexion.
 
 Les écrans suivent la maquette `2W_Maquette_V1.pdf`.
