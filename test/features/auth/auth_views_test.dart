@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:two_w/core/localization/app_localization.dart';
+import 'package:two_w/core/network/network_injection_container.dart';
 import 'package:two_w/core/theme/app_theme.dart';
+import 'package:two_w/features/auth/repositories/auth_repository.dart';
 import 'package:two_w/features/auth/view/account_blocked_view.dart';
 import 'package:two_w/features/auth/view/account_locked_view.dart';
+import 'package:two_w/features/auth/view/login_view.dart';
 import 'package:two_w/features/auth/view/pin_incorrect_view.dart';
 import 'package:two_w/features/auth/view/register_view.dart';
 import 'package:two_w/features/auth/widgets/pin_dots.dart';
 import 'package:two_w/features/auth/widgets/pin_pad.dart';
+
+import '../../support/fake_auth_repository.dart';
 
 String phoneText(WidgetTester tester) => tester
     .widget<EditableText>(
@@ -28,6 +33,8 @@ Widget app(Widget child) => MaterialApp(
 );
 
 void main() {
+  loginViewTests();
+
   group('PinPad', () {
     testWidgets('envoie les chiffres et l\'effacement', (tester) async {
       final digits = <String>[];
@@ -223,5 +230,81 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('contact')), findsOneWidget);
+  });
+}
+
+void loginViewTests() {
+  group('LoginView en deux étapes', () {
+    setUp(() async {
+      await sl.reset();
+      sl.registerSingleton<AuthRepository>(FakeAuthRepository());
+    });
+    tearDown(sl.reset);
+
+    testWidgets('étape 1 : le bouton ne s\'active qu\'avec 8 chiffres', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const LoginView()));
+
+      FilledButton button() => tester.widget<FilledButton>(
+        find.byKey(const ValueKey('login_continue')),
+      );
+      expect(find.text('Se connecter'), findsOneWidget);
+      expect(button().onPressed, isNull);
+      expect(find.byKey(const ValueKey('pin_key_1')), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('login_phone')),
+        '90 12 34',
+      );
+      await tester.pump();
+      expect(button().onPressed, isNull);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('login_phone')),
+        '90123456',
+      );
+      await tester.pump();
+      expect(button().onPressed, isNotNull);
+    });
+
+    testWidgets('étape 2 : clavier PIN, « PIN oublié ? » et aucun bouton', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const LoginView()));
+      await tester.enterText(
+        find.byKey(const ValueKey('login_phone')),
+        '90123456',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('login_continue')));
+      await tester.pump();
+
+      expect(find.text('Votre code PIN'), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
+      expect(find.byKey(const ValueKey('login_forgot_pin')), findsOneWidget);
+      expect(find.text('+228 90 12 34 56'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login_continue')), findsNothing);
+      expect(find.byType(FilledButton), findsNothing);
+    });
+
+    testWidgets('le numéro affiché permet de revenir à l\'étape 1', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app(const LoginView()));
+      await tester.enterText(
+        find.byKey(const ValueKey('login_phone')),
+        '90123456',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('login_continue')));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('login_change_phone')));
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('login_continue')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin_key_5')), findsNothing);
+    });
   });
 }

@@ -5,19 +5,27 @@ import '../../../core/utils/phone_utils.dart';
 import '../models/login_result.dart';
 import '../repositories/auth_repository.dart';
 
-/// Écran « Bon retour » : numéro + PIN.
+/// Les deux étapes de la connexion : d'abord le numéro, ensuite le PIN.
+enum LoginStep { phone, pin }
+
+/// Écran « Bon retour » en deux étapes : numéro, puis PIN.
 class LoginViewModel extends BaseViewModel {
   LoginViewModel({required this.repository});
 
   final AuthRepository repository;
 
+  LoginStep _step = LoginStep.phone;
   String _phone = '';
   String _pin = '';
   NetworkError? _error;
   LoginResult? _result;
   String? _lastPin;
 
+  LoginStep get step => _step;
   String get phone => _phone;
+
+  /// Le bouton « Se connecter » de la première étape : numéro de 8 chiffres.
+  bool get canContinue => isValidLocalPhone(_phone);
   String get pin => _pin;
   NetworkError? get error => _error;
   LoginResult? get result => _result;
@@ -28,8 +36,30 @@ class LoginViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  /// Étape 1 terminée : le numéro est bon, on passe au PIN.
+  void continueToPin() {
+    if (!canContinue || _step == LoginStep.pin) return;
+    _step = LoginStep.pin;
+    _pin = '';
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Retour à l'étape du numéro pour le corriger.
+  void changePhone() {
+    if (isLoading) return;
+    _step = LoginStep.phone;
+    _pin = '';
+    _error = null;
+    notifyListeners();
+  }
+
   void addDigit(String digit) {
-    if (isLoading || _pin.length >= AppConfig.pinLength) return;
+    final locked =
+        isLoading ||
+        _step != LoginStep.pin ||
+        _pin.length >= AppConfig.pinLength;
+    if (locked) return;
     _error = null;
     _pin += digit;
     notifyListeners();
@@ -43,16 +73,6 @@ class LoginViewModel extends BaseViewModel {
   }
 
   Future<void> _submit() async {
-    if (!isValidLocalPhone(_phone)) {
-      _pin = '';
-      _error = const NetworkError(
-        id: 'invalid_phone',
-        message: 'Saisissez votre numéro à 8 chiffres.',
-      );
-      notifyListeners();
-      return;
-    }
-
     setLoading(true);
     final response = await repository.login(
       phone: toInternationalPhone(_phone),

@@ -64,12 +64,23 @@ void main() {
     await tester.pumpWidget(app(const LoginView()));
     expect(tester.takeException(), isNull);
 
+    // Étape 2 : le clavier PIN.
+    await tester.enterText(
+      find.byKey(const ValueKey('login_phone')),
+      '90123456',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('login_continue')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     // Clavier du téléphone ouvert : il mange environ 40 % de la hauteur.
     tester.view.viewInsets = const FakeViewPadding(bottom: 500);
     addTearDown(tester.view.resetViewInsets);
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const ValueKey('login_phone')), findsOneWidget);
+    expect(find.byKey(const ValueKey('login_forgot_pin')), findsOneWidget);
   });
 }
