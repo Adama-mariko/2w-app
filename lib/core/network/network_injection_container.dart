@@ -15,6 +15,9 @@ import '../../features/home/repositories/home_repository.dart';
 import '../../features/home/repositories/home_repository_impl.dart';
 import '../../features/merchant/repositories/merchant_repository.dart';
 import '../../features/merchant/repositories/merchant_repository_impl.dart';
+import '../../features/notifications/repositories/notifications_repository.dart';
+import '../../features/notifications/repositories/notifications_repository_impl.dart';
+import '../../features/notifications/services/push_service.dart';
 import '../../features/pay/repositories/pay_repository.dart';
 import '../../features/pay/repositories/pay_repository_impl.dart';
 import '../environnement/environment.dart';
@@ -49,6 +52,13 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<NotificationsRepository>(
+      () =>
+          NotificationsRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<PushService>(
+      () => FirebasePushService(functions: sl()),
     )
     ..registerLazySingleton<BudgetRepository>(
       () => BudgetRepositoryImpl(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +10,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/repositories/auth_repository.dart';
+import '../../notifications/services/push_service.dart';
 import '../models/transaction_item.dart';
 import '../repositories/home_repository.dart';
 import '../view_model/home_view_model.dart';
@@ -46,6 +49,8 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
         );
     WidgetsBinding.instance.addObserver(this);
     _viewModel.load();
+    // Autorisation et jeton FCM : « Cash reçu » arrive même application fermée.
+    if (sl.isRegistered<PushService>()) unawaited(sl<PushService>().register());
   }
 
   /// Au retour dans l'app (solde crédité par l'admin, paiement reçu…), on relit tout.
@@ -99,7 +104,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                   HomeHeader(
                     name: vm.profile?.name ?? '',
                     unreadCount: vm.unreadCount,
-                    onNotifications: () => _soon('Notifications'),
+                    onNotifications: () => _openAndReload(Routes.notifications),
                     onProfile: () => _soon('Mon profil'),
                   ),
                   if (vm.isOffline) ...[
