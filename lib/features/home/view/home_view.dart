@@ -50,7 +50,10 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _viewModel.load();
     // Autorisation et jeton FCM : « Cash reçu » arrive même application fermée.
-    if (sl.isRegistered<PushService>()) unawaited(sl<PushService>().register());
+    if (sl.isRegistered<PushService>() &&
+        sl<AppPreferences>().notificationsEnabled) {
+      unawaited(sl<PushService>().register());
+    }
   }
 
   /// Au retour dans l'app (solde crédité par l'admin, paiement reçu…), on relit tout.
@@ -105,7 +108,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     name: vm.profile?.name ?? '',
                     unreadCount: vm.unreadCount,
                     onNotifications: () => _openAndReload(Routes.notifications),
-                    onProfile: () => _soon('Mon profil'),
+                    onProfile: () => _openAndReload(Routes.profile),
                   ),
                   if (vm.isOffline) ...[
                     const SizedBox(height: 12),

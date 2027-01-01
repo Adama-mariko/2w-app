@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/network/network_injection_container.dart';
-import '../../../core/routes/navigation.dart';
-import '../../../core/routes/routes.dart';
-import '../../auth/repositories/auth_repository.dart';
 import '../../history/view/history_view.dart';
 import '../../home/view/home_view.dart';
 import '../../merchant/view/merchant_qr_view.dart';
-import 'coming_soon_view.dart';
+import '../../settings/view/settings_view.dart';
 
 /// Le cadre de l'app : les 4 onglets du bas (Accueil, Historique, Mon QR, Paramètres).
 class MainShell extends StatefulWidget {
@@ -34,7 +30,7 @@ class _MainShellState extends State<MainShell> {
           HomeView(onSeeAllTransactions: () => _select(1)),
           HistoryView(active: _index == 1),
           MerchantQrView(showBack: false, active: _index == 2),
-          const _TemporarySettings(),
+          SettingsView(active: _index == 3),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -61,34 +57,6 @@ class _MainShellState extends State<MainShell> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Provisoire : l'écran Paramètres complet arrive avec `feat/settings`. En attendant, il permet
-/// de se déconnecter (nécessaire pour tester les comptes).
-class _TemporarySettings extends StatelessWidget {
-  const _TemporarySettings();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Expanded(child: ComingSoonBody(title: 'Paramètres')),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: OutlinedButton(
-              key: const ValueKey('logout'),
-              onPressed: () async {
-                await sl<AuthRepository>().signOut();
-                offAll(Routes.login);
-              },
-              child: const Text('Se déconnecter'),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

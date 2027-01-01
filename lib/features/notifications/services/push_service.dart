@@ -8,6 +8,9 @@ import '../../../core/network/functions_client.dart';
 abstract class PushService {
   /// À appeler une fois connecté. Ne lève jamais d'erreur : sans push, l'app marche quand même.
   Future<void> register();
+
+  /// Retire ce téléphone de l'API (réglage coupé ou déconnexion). Ne lève jamais d'erreur.
+  Future<void> unregister();
 }
 
 class FirebasePushService implements PushService {
@@ -48,5 +51,19 @@ class FirebasePushService implements PushService {
       // Projet Firebase fictif (émulateurs) ou Google Play Services absent : pas de push.
       AppLogger.w('Push indisponible : $error');
     }
+  }
+
+  @override
+  Future<void> unregister() async {
+    try {
+      // ignore: deprecated_member_use
+      final token = await _fcm.getToken();
+      if (token != null) {
+        await functions.call('unregisterDevice', {'token': token});
+      }
+    } catch (error) {
+      AppLogger.w('Désinscription push impossible : $error');
+    }
+    _registered = false;
   }
 }
