@@ -157,8 +157,8 @@ void main() {
         'Type=Paiement QR code',
         'Référence=TX8F3A21',
         'Frais=0${_nbsp}FCFA',
-        'Payé par=Kofi Mensah',
-        'Téléphone=+228 90 12 34 56',
+        'Payé par=+228 90 12 34 56',
+        'Client=Kofi Mensah',
         'Solde après=52${_nbsp}500${_nbsp}FCFA',
       ]);
     });
@@ -173,7 +173,7 @@ void main() {
       ).detailLines.map((l) => l.label).toList();
 
       expect(lines, containsAll(['Payé à', 'ID marchand']));
-      expect(lines, isNot(contains('Téléphone')));
+      expect(lines, isNot(contains('Client')));
       expect(lines, isNot(contains('Solde après')));
     });
   });
@@ -450,8 +450,8 @@ void main() {
       expect(find.text('Kofi Mensah'), findsOneWidget);
       expect(find.text('Paiement reçu · 10:42'), findsOneWidget);
       expect(find.text('Paiement QR · 17:05'), findsOneWidget);
-      expect(find.text('+5${_nbsp}000${_nbsp}F'), findsOneWidget);
-      expect(find.text('−2${_nbsp}500${_nbsp}F'), findsOneWidget);
+      expect(find.text('+${_nbsp}5${_nbsp}000${_nbsp}F'), findsOneWidget);
+      expect(find.text('−${_nbsp}2${_nbsp}500${_nbsp}F'), findsOneWidget);
     });
 
     testWidgets('les filtres Crédits et Débits', (tester) async {
@@ -581,9 +581,10 @@ void main() {
             balanceAfter: 52500,
           ),
         ),
+        size: const Size(480, 2000),
       );
 
-      expect(find.text('+5${_nbsp}000${_nbsp}FCFA'), findsOneWidget);
+      expect(find.text('+${_nbsp}5${_nbsp}000${_nbsp}FCFA'), findsOneWidget);
       expect(find.text('Réussie'), findsOneWidget);
       expect(find.text('Paiement reçu par QR code'), findsOneWidget);
       expect(find.text('21/12/2026 · 10:42'), findsOneWidget);
@@ -610,7 +611,7 @@ void main() {
         ),
       );
 
-      expect(find.text('−5${_nbsp}000${_nbsp}FCFA'), findsOneWidget);
+      expect(find.text('−${_nbsp}5${_nbsp}000${_nbsp}FCFA'), findsOneWidget);
       expect(find.text('Paiement par QR code'), findsOneWidget);
       expect(find.text('2W-WW001'), findsOneWidget);
     });

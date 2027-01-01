@@ -72,6 +72,7 @@ class _HistoryViewState extends State<HistoryView> with WidgetsBindingObserver {
         builder: (context, vm, _) => Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
+            centerTitle: true,
             title: _searching
                 ? TextField(
                     key: const ValueKey('history_search'),
@@ -157,7 +158,7 @@ class _Body extends StatelessWidget {
       children: [
         for (final group in viewModel.groups) ...[
           Padding(
-            padding: const EdgeInsets.only(top: 14, bottom: 2),
+            padding: const EdgeInsets.only(top: 16, bottom: 2),
             child: Text(
               group.title,
               style: const TextStyle(
@@ -197,6 +198,7 @@ class _Body extends StatelessWidget {
   }
 }
 
+/// Les filtres en pilule grise, l'onglet choisi en orange plein (maquette).
 class _Filters extends StatelessWidget {
   const _Filters({required this.viewModel});
 
@@ -210,27 +212,48 @@ class _Filters extends StatelessWidget {
       HistoryFilter.debits: 'Débits',
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final entry in labels.entries)
-            ChoiceChip(
-              key: ValueKey('filter_${entry.key.name}'),
-              label: Text(entry.value),
-              selected: viewModel.filter == entry.key,
-              showCheckmark: false,
-              selectedColor: AppColors.primary,
-              labelStyle: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: viewModel.filter == entry.key
-                    ? Colors.white
-                    : AppColors.ink,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1F1F1),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            for (final entry in labels.entries)
+              Expanded(
+                child: GestureDetector(
+                  key: ValueKey('filter_${entry.key.name}'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => viewModel.setFilter(entry.key),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: viewModel.filter == entry.key
+                          ? AppColors.primary
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        entry.value,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: viewModel.filter == entry.key
+                              ? Colors.white
+                              : AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              onSelected: (_) => viewModel.setFilter(entry.key),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -257,7 +280,7 @@ class _Message extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       children: [
         const SizedBox(height: 48),
-        Icon(icon, size: 56, color: AppColors.textMuted),
+        Icon(icon, size: 64, color: const Color(0xFF8CC8F0)),
         const SizedBox(height: 16),
         Text(
           title,

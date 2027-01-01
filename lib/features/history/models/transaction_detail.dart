@@ -5,10 +5,13 @@ import '../../home/models/transaction_item.dart';
 
 /// Une ligne « libellé / valeur » du détail d'une transaction.
 class DetailLine {
-  const DetailLine(this.label, this.value);
+  const DetailLine(this.label, this.value, {this.highlight = false});
 
   final String label;
   final String value;
+
+  /// Ligne mise en avant (fond orange doux) : le numéro de celui qui a payé.
+  final bool highlight;
 }
 
 /// Ce que montrent l'écran « Détail » (16) et le reçu PDF : une seule source, pour que les
@@ -32,9 +35,16 @@ extension TransactionDetail on TransactionItem {
     if (reference.isNotEmpty) DetailLine('Référence', reference),
     DetailLine('Frais', formatFcfa(fee)),
     if (kind == TransactionKind.qrPayment && isCredit) ...[
-      if (title.isNotEmpty) DetailLine('Payé par', title),
-      if (otherPhone.isNotEmpty)
-        DetailLine('Téléphone', formatInternationalPhone(otherPhone)),
+      // Maquette : « Payé par » montre le numéro ; le nom vient en plus.
+      if (otherPhone.isNotEmpty) ...[
+        DetailLine(
+          'Payé par',
+          formatInternationalPhone(otherPhone),
+          highlight: true,
+        ),
+        if (title.isNotEmpty) DetailLine('Client', title),
+      ] else if (title.isNotEmpty)
+        DetailLine('Payé par', title),
     ],
     if (kind == TransactionKind.qrPayment && !isCredit) ...[
       if (title.isNotEmpty) DetailLine('Payé à', title),

@@ -32,9 +32,11 @@ class TransactionTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.border)),
+        ),
         child: Row(
           children: [
             Container(
@@ -67,8 +69,26 @@ class TransactionTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    '${item.label} · $when',
+                  // Les crédits ont leur libellé en vert gras, comme sur la maquette.
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: item.label,
+                          style: TextStyle(
+                            color: item.isCredit
+                                ? AppColors.credit
+                                : AppColors.textMuted,
+                            fontWeight: item.isCredit
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
+                        ),
+                        TextSpan(text: ' · $when'),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textMuted,
@@ -77,9 +97,15 @@ class TransactionTile extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
-              '$sign${formatFcfaShort(item.amount)}',
-              style: TextStyle(fontWeight: FontWeight.w800, color: color),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$sign\u00A0${formatFcfaShort(item.amount)}',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: color),
+                ),
+              ),
             ),
             const Icon(Icons.chevron_right, color: AppColors.textMuted),
           ],
