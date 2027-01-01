@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,9 +9,12 @@ import '../../features/auth/repositories/auth_repository.dart';
 import '../../features/auth/repositories/auth_repository_impl.dart';
 import '../../features/home/repositories/home_repository.dart';
 import '../../features/home/repositories/home_repository_impl.dart';
+import '../../features/merchant/repositories/merchant_repository.dart';
+import '../../features/merchant/repositories/merchant_repository_impl.dart';
 import '../environnement/environment.dart';
 import '../hive/local_cache.dart';
 import '../preferences/app_preferences.dart';
+import '../services/photo_service.dart';
 import '../storage/cache_key_store.dart';
 import 'functions_client.dart';
 
@@ -25,6 +29,7 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<LocalCache>(LocalCache(sl<CacheKeyStore>()))
     ..registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance)
     ..registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance)
+    ..registerLazySingleton<FirebaseStorage>(() => FirebaseStorage.instance)
     ..registerLazySingleton<FunctionsClient>(
       () => FunctionsClient(
         FirebaseFunctions.instanceFor(region: environment.functionsRegion),
@@ -38,6 +43,10 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<PhotoService>(CameraPhotoService.new)
+    ..registerLazySingleton<MerchantRepository>(
+      () => MerchantRepositoryImpl(functions: sl(), auth: sl(), storage: sl()),
     )
     ..registerLazySingleton<AuthRepository>(
       () => AuthRepositoryImpl(

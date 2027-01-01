@@ -10,6 +10,9 @@ import '../../features/auth/view/new_pin_view.dart';
 import '../../features/auth/view/pin_incorrect_view.dart';
 import '../../features/auth/view/register_view.dart';
 import '../../features/auth/view_model/splash_view_model.dart';
+import '../../features/home/models/merchant_info.dart';
+import '../../features/merchant/view/become_merchant_view.dart';
+import '../../features/merchant/view/merchant_status_view.dart';
 import '../../features/shell/view/coming_soon_view.dart';
 import '../../features/shell/view/main_shell.dart';
 import '../../features/splash/view/splash_view.dart';
@@ -30,6 +33,8 @@ class Routes {
   static const String accountBlocked = '/account-blocked';
   static const String home = '/home';
   static const String comingSoon = '/coming-soon';
+  static const String becomeMerchant = '/become-merchant';
+  static const String merchantStatus = '/merchant-status';
 }
 
 String? _text(Object? value) => value is String ? value : null;
@@ -74,6 +79,11 @@ final List<GetPage<dynamic>> appPages = [
   ),
   GetPage(name: Routes.accountBlocked, page: () => const AccountBlockedView()),
   GetPage(name: Routes.home, page: () => const MainShell()),
+  GetPage(name: Routes.becomeMerchant, page: () => const BecomeMerchantView()),
+  GetPage(
+    name: Routes.merchantStatus,
+    page: () => MerchantStatusView(info: Get.arguments as MerchantInfo),
+  ),
   GetPage(
     name: Routes.comingSoon,
     page: () => ComingSoonView(title: _text(Get.arguments) ?? ''),

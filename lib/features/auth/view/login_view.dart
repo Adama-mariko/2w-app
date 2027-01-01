@@ -15,7 +15,7 @@ import '../widgets/phone_field.dart';
 import '../widgets/pin_dots.dart';
 import '../widgets/pin_pad.dart';
 
-/// Écran 4 : « Bon retour 👋 » en deux étapes : le numéro, puis le code PIN.
+/// Écran 4 : « Bon retour » en deux étapes : le numéro, puis le code PIN.
 class LoginView extends StatefulWidget {
   const LoginView({this.message, super.key});
 
@@ -132,7 +132,7 @@ class _PhoneStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Bon retour 👋',
+          'Bon retour',
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
