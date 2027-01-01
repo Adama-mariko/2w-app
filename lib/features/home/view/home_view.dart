@@ -113,7 +113,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     onToggleBalance: vm.toggleBalance,
                     userCode: vm.profile?.userCode ?? '',
                     merchantCode: vm.merchant?.merchantCode,
-                    onQr: () => _soon('Mon QR code'),
+                    onQr: () => _openAndReload(Routes.merchantQr),
                   ),
                   if (vm.accountState == HomeAccountState.merchantPending) ...[
                     const SizedBox(height: 12),
@@ -221,7 +221,7 @@ class _Shortcuts extends StatelessWidget {
       ShortcutTile(
         icon: Icons.ios_share_rounded,
         label: 'Partager\nQR code',
-        onTap: () => onSoon('Mon QR code'),
+        onTap: () => onOpen(Routes.merchantQr),
       ),
     ];
 
