@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:two_w/core/camera/capture_guide.dart';
 import 'package:two_w/core/common/view_models/base_view_model.dart';
 import 'package:two_w/core/network/network_error.dart';
-import 'package:two_w/core/services/photo_service.dart';
 import 'package:two_w/features/merchant/view_model/become_merchant_view_model.dart';
 
 import '../../support/fake_merchant.dart';
@@ -25,7 +25,7 @@ void main() {
       ..setShopName('Boutique Ama')
       ..setLocation('Grand Marché, Lomé');
     for (final piece in MerchantPiece.values) {
-      await vm.pick(piece, PhotoSource.gallery);
+      await vm.pick(piece);
     }
   }
 
@@ -41,11 +41,11 @@ void main() {
         ..setLocation('Lomé');
       expect(vm.canSubmit, isFalse);
 
-      await vm.pick(MerchantPiece.idFront, PhotoSource.gallery);
-      await vm.pick(MerchantPiece.idBack, PhotoSource.gallery);
+      await vm.pick(MerchantPiece.idFront);
+      await vm.pick(MerchantPiece.idBack);
       expect(vm.canSubmit, isFalse, reason: 'il manque la photo');
 
-      await vm.pick(MerchantPiece.photo, PhotoSource.camera);
+      await vm.pick(MerchantPiece.photo);
       expect(vm.canSubmit, isTrue);
 
       vm.setShopName(' A ');
@@ -53,19 +53,21 @@ void main() {
     },
   );
 
-  test('la photo du marchand utilise la caméra avant, pas les CNI', () async {
-    await vm.pick(MerchantPiece.photo, PhotoSource.camera);
-    await vm.pick(MerchantPiece.idFront, PhotoSource.camera);
+  test('chaque pièce ouvre son cadre : CNI recto, CNI verso, selfie', () async {
+    await vm.pick(MerchantPiece.idFront);
+    await vm.pick(MerchantPiece.idBack);
+    await vm.pick(MerchantPiece.photo);
 
     expect(photos.calls, [
-      (PhotoSource.camera, true),
-      (PhotoSource.camera, false),
+      CaptureGuide.idFront,
+      CaptureGuide.idBack,
+      CaptureGuide.selfie,
     ]);
   });
 
-  test('annuler la prise de photo ne change rien', () async {
+  test('fermer la caméra sans photo ne change rien', () async {
     photos.next = null;
-    await vm.pick(MerchantPiece.idFront, PhotoSource.camera);
+    await vm.pick(MerchantPiece.idFront);
 
     expect(vm.has(MerchantPiece.idFront), isFalse);
     expect(vm.error, isNull);
@@ -73,7 +75,7 @@ void main() {
 
   test('une photo illisible affiche un message', () async {
     photos.failure = const FormatException('x');
-    await vm.pick(MerchantPiece.idFront, PhotoSource.gallery);
+    await vm.pick(MerchantPiece.idFront);
 
     expect(vm.has(MerchantPiece.idFront), isFalse);
     expect(vm.error, contains('ne peut pas être lue'));

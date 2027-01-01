@@ -44,7 +44,7 @@ Future<void> initDependencies(Environment environment) async {
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
     )
-    ..registerLazySingleton<PhotoService>(ImagePickerPhotoService.new)
+    ..registerLazySingleton<PhotoService>(CameraPhotoService.new)
     ..registerLazySingleton<MerchantRepository>(
       () => MerchantRepositoryImpl(functions: sl(), auth: sl(), storage: sl()),
     )

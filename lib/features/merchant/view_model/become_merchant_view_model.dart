@@ -1,12 +1,22 @@
 import 'dart:typed_data';
 
+import '../../../core/camera/capture_guide.dart';
 import '../../../core/common/view_models/base_view_model.dart';
 import '../../../core/network/network_error.dart';
 import '../../../core/services/photo_service.dart';
 import '../repositories/merchant_repository.dart';
 
 /// Les trois pièces demandées.
-enum MerchantPiece { idFront, idBack, photo }
+enum MerchantPiece {
+  idFront(CaptureGuide.idFront),
+  idBack(CaptureGuide.idBack),
+  photo(CaptureGuide.selfie);
+
+  const MerchantPiece(this.guide);
+
+  /// Cadre de visée et caméra (arrière pour les CNI, avant pour le selfie).
+  final CaptureGuide guide;
+}
 
 /// Écran 20 : formulaire « Devenir marchand ».
 class BecomeMerchantViewModel extends BaseViewModel {
@@ -48,18 +58,15 @@ class BecomeMerchantViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// Prend ou choisit une photo. Une annulation ne change rien.
-  Future<void> pick(MerchantPiece piece, PhotoSource source) async {
+  /// Ouvre la caméra avec le cadre de la pièce. Fermer la caméra ne change rien.
+  Future<void> pick(MerchantPiece piece) async {
     try {
-      final bytes = await photos.pick(
-        source,
-        frontCamera: piece == MerchantPiece.photo,
-      );
+      final bytes = await photos.capture(piece.guide);
       if (bytes == null) return;
       _pieces[piece] = bytes;
       _error = null;
     } catch (_) {
-      _error = 'Cette photo ne peut pas être lue. Essayez-en une autre.';
+      _error = 'Cette photo ne peut pas être lue. Reprenez-la.';
     }
     notifyListeners();
   }

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -50,5 +51,47 @@ void main() {
       () => compressToJpeg(Uint8List.fromList([1, 2, 3])),
       throwsFormatException,
     );
+  });
+
+  group('recadrage sur le cadre de visée', () {
+    // Une image à damier : la moitié gauche rouge, la moitié droite bleue.
+    Uint8List twoTone(int width, int height) {
+      final image = img.Image(width: width, height: height);
+      for (final p in image) {
+        p.setRgb(p.x < width ~/ 2 ? 255 : 0, 0, p.x < width ~/ 2 ? 0 : 255);
+      }
+      return Uint8List.fromList(img.encodePng(image));
+    }
+
+    test('ne garde que la zone du cadre', () {
+      // Écran 100×200, image 400×800 (même forme) : échelle 0,25.
+      const view = Size(100, 200);
+      const frame = Rect.fromLTWH(10, 20, 40, 60);
+
+      final out = img.decodeJpg(
+        compressToJpeg(twoTone(400, 800), frame: frame, view: view),
+      )!;
+
+      expect((out.width, out.height), (160, 240));
+    });
+
+    test('un cadre sur la moitié gauche ne contient que du rouge', () {
+      const view = Size(100, 200);
+      const frame = Rect.fromLTWH(0, 50, 40, 40);
+
+      final out = img.decodeJpg(
+        compressToJpeg(twoTone(400, 800), frame: frame, view: view),
+      )!;
+
+      final pixel = out.getPixel(out.width ~/ 2, out.height ~/ 2);
+      expect(pixel.r, greaterThan(200));
+      expect(pixel.b, lessThan(60));
+    });
+
+    test('sans cadre, la photo entière est gardée', () {
+      final out = img.decodeJpg(compressToJpeg(twoTone(400, 800)))!;
+
+      expect((out.width, out.height), (400, 800));
+    });
   });
 }

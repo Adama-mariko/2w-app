@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
+import 'package:two_w/core/camera/capture_guide.dart';
 import 'package:two_w/core/network/network_error.dart';
 import 'package:two_w/core/services/photo_service.dart';
 import 'package:two_w/features/merchant/repositories/merchant_repository.dart';
@@ -24,17 +25,14 @@ final Uint8List tinyJpeg = Uint8List.fromList(const [
 ]);
 
 class FakePhotoService implements PhotoService {
-  /// Ce que rend la prochaine prise de photo ; `null` simule une annulation.
+  /// Ce que rend la prochaine prise de photo ; `null` simule une caméra fermée sans photo.
   Uint8List? next;
   Object? failure;
-  final List<(PhotoSource, bool)> calls = [];
+  final List<CaptureGuide> calls = [];
 
   @override
-  Future<Uint8List?> pick(
-    PhotoSource source, {
-    bool frontCamera = false,
-  }) async {
-    calls.add((source, frontCamera));
+  Future<Uint8List?> capture(CaptureGuide guide) async {
+    calls.add(guide);
     if (failure != null) throw failure!;
     return next;
   }

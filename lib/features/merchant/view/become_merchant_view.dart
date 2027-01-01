@@ -79,10 +79,6 @@ class _BecomeMerchantViewState extends State<BecomeMerchantView> {
     super.dispose();
   }
 
-  /// Ouvre directement l'appareil photo : arrière pour les CNI, avant pour le selfie.
-  Future<void> _capture(MerchantPiece piece) =>
-      _viewModel.pick(piece, PhotoSource.camera);
-
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
@@ -141,7 +137,7 @@ class _BecomeMerchantViewState extends State<BecomeMerchantView> {
                             added: vm.has(piece.piece),
                             onTap: vm.isSubmitting
                                 ? () {}
-                                : () => _capture(piece.piece),
+                                : () => _viewModel.pick(piece.piece),
                           ),
                         ),
                         if (piece != _pieces.last) const SizedBox(width: 10),
