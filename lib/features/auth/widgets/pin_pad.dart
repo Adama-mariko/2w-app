@@ -9,12 +9,16 @@ class PinPad extends StatelessWidget {
     required this.onDigit,
     required this.onDelete,
     this.enabled = true,
+    this.dark = false,
     super.key,
   });
 
   final ValueChanged<String> onDigit;
   final VoidCallback onDelete;
   final bool enabled;
+
+  /// Touches blanches pour le fond noir (validation du paiement, connexion).
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class PinPad extends StatelessWidget {
             children: [
               for (final key in row)
                 Expanded(
-                  child: _Key(label: key, onTap: () => _tap(key)),
+                  child: _Key(label: key, dark: dark, onTap: () => _tap(key)),
                 ),
             ],
           ),
@@ -53,13 +57,15 @@ class PinPad extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.label, required this.onTap});
+  const _Key({required this.label, required this.onTap, required this.dark});
 
   final String label;
   final VoidCallback onTap;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
+    final color = dark ? Colors.white : AppColors.ink;
     if (label.isEmpty) return const SizedBox(height: 64);
 
     final isDelete = label == '⌫';
@@ -75,13 +81,13 @@ class _Key extends StatelessWidget {
           height: 64,
           child: Center(
             child: isDelete
-                ? const Icon(Icons.backspace_outlined, color: AppColors.ink)
+                ? Icon(Icons.backspace_outlined, color: color)
                 : Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.ink,
+                      color: color,
                     ),
                   ),
           ),

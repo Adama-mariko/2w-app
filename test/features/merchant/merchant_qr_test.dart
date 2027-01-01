@@ -212,7 +212,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Validation en cours'), findsOneWidget);
+        expect(find.text('En attente de validation'), findsOneWidget);
         expect(find.byKey(const ValueKey('qr_image')), findsNothing);
 
         await tester.tap(find.byKey(const ValueKey('see_request')));

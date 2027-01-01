@@ -4,6 +4,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/external_links.dart';
+import '../../../core/widgets/dashed_box.dart';
 import '../../home/models/merchant_info.dart';
 import '../widgets/merchant_status_scaffold.dart';
 
@@ -31,7 +32,10 @@ Widget _homeButton() => TextButton(
   onPressed: _backHome,
   child: const Text(
     'Retour à l\'accueil',
-    style: TextStyle(color: AppColors.primaryDark),
+    style: TextStyle(
+      color: AppColors.textSecondary,
+      fontWeight: FontWeight.w700,
+    ),
   ),
 );
 
@@ -52,11 +56,13 @@ class _Pending extends StatelessWidget {
   Widget build(BuildContext context) {
     return MerchantStatusScaffold(
       icon: Icons.hourglass_top_rounded,
+      outlined: true,
       title: 'Demande envoyée',
       actions: [
         FilledButton(
           key: const ValueKey('back_home'),
           onPressed: _backHome,
+          style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
           child: const Text('Retour à l\'accueil'),
         ),
       ],
@@ -87,8 +93,7 @@ class _Validated extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MerchantStatusScaffold(
-      icon: Icons.storefront_outlined,
-      iconColor: AppColors.credit,
+      icon: Icons.storefront_rounded,
       title: 'Vous êtes marchand !',
       actions: [
         FilledButton(
@@ -103,29 +108,32 @@ class _Validated extends StatelessWidget {
         Text(
           info.shopName,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
+          style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 16),
+        DashedBox(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Column(
+            children: [
+              const Text(
+                'Votre ID marchand',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                info.merchantCode ?? '',
+                key: const ValueKey('merchant_code'),
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.primary,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Votre ID marchand',
-          style: TextStyle(color: AppColors.textMuted),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          info.merchantCode ?? '',
-          key: const ValueKey('merchant_code'),
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            color: AppColors.primary,
-            letterSpacing: 1,
-          ),
-        ),
-        const SizedBox(height: 12),
         const StatusParagraph(
           'Affichez votre QR code pour recevoir vos premiers paiements.',
         ),
@@ -149,13 +157,7 @@ class _Rejected extends StatelessWidget {
       iconColor: AppColors.debit,
       title: 'Demande refusée',
       actions: [
-        FilledButton(
-          key: const ValueKey('retry'),
-          onPressed: () => replace(Routes.becomeMerchant),
-          child: const Text('Refaire une demande'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
+        FilledButton.icon(
           key: const ValueKey('contact'),
           onPressed: () => openWhatsApp(
             'Bonjour, ma demande marchand « ${info.shopName} » a été refusée. '
@@ -163,6 +165,12 @@ class _Rejected extends StatelessWidget {
           ),
           icon: const Icon(Icons.chat_outlined),
           label: const Text('Contacter World-Wallet'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const ValueKey('retry'),
+          onPressed: () => replace(Routes.becomeMerchant),
+          child: const Text('Refaire une demande'),
         ),
         const SizedBox(height: 8),
         _homeButton(),

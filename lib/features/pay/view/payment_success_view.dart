@@ -63,7 +63,6 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> {
       },
       child: MerchantStatusScaffold(
         icon: Icons.check_rounded,
-        iconColor: AppColors.credit,
         title: 'Paiement réussi',
         actions: [
           if (_error != null)
@@ -78,14 +77,18 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> {
           FilledButton(
             key: const ValueKey('done'),
             onPressed: () => offAll(Routes.home),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
             child: const Text('Terminé'),
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
+          TextButton.icon(
             key: const ValueKey('download_receipt'),
             onPressed: _sharing ? null : _download,
-            icon: const Icon(Icons.download_rounded),
+            icon: const Icon(Icons.download_rounded, size: 18),
             label: const Text('Télécharger le reçu'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+            ),
           ),
         ],
         children: [
@@ -95,7 +98,7 @@ class _PaymentSuccessViewState extends State<PaymentSuccessView> {
             style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.w800,
-              color: AppColors.ink,
+              color: AppColors.primary,
             ),
           ),
           InfoCard(

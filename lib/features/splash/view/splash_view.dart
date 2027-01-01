@@ -4,10 +4,11 @@ import '../../../core/network/network_injection_container.dart';
 import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../../auth/repositories/auth_repository.dart';
 import '../../auth/view_model/splash_view_model.dart';
 
-/// Écran 1 : le logo 2W sur fond orange, puis l'écran qui convient (inscription,
+/// Écran 1 : le logo 2W sur fond sombre, puis l'écran qui convient (inscription,
 /// connexion ou accueil selon la session du téléphone).
 class SplashView extends StatefulWidget {
   /// Sans [viewModel], l'écran reste fixe (utile pour les tests d'affichage).
@@ -51,32 +52,55 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.primary,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '2W',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 64,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 2,
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0B0B),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.2),
+            radius: 0.9,
+            colors: [Color(0x66FF6B00), Color(0x00FF6B00)],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const Spacer(flex: 5),
+              const BrandLogo(size: 104, bordered: true),
+              const SizedBox(height: 24),
+              const Text(
+                '2W',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 44,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Payez et encaissez par QR code',
-              style: TextStyle(color: Colors.white, fontSize: 16),
-            ),
-            SizedBox(height: 40),
-            Text(
-              'by World-Wallet · Lomé',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
-            ),
-          ],
+              const SizedBox(height: 8),
+              const Text(
+                'Payez et encaissez par QR code',
+                style: TextStyle(color: Color(0xFFBBBBBB), fontSize: 16),
+              ),
+              const SizedBox(height: 32),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: const SizedBox(
+                  width: 120,
+                  height: 4,
+                  child: LinearProgressIndicator(
+                    backgroundColor: Color(0xFF2A2A2A),
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              const Spacer(flex: 6),
+              const Text(
+                'by World-Wallet · Lomé',
+                style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

@@ -381,7 +381,8 @@ void main() {
 
       expect(find.text('Vous allez payer'), findsOneWidget);
       expect(find.text('5${_nbsp}000${_nbsp}FCFA'), findsOneWidget);
-      expect(find.text('À Boutique Ama'), findsOneWidget);
+      expect(find.text('À'), findsOneWidget);
+      expect(find.text('Boutique Ama'), findsOneWidget);
       expect(find.text('2W-WW001'), findsOneWidget);
       expect(find.text('0 FCFA'), findsOneWidget);
       expect(find.text('15${_nbsp}000${_nbsp}FCFA'), findsOneWidget);

@@ -70,6 +70,7 @@ class _AccountLockedViewState extends State<AccountLockedView> {
         FilledButton(
           key: const ValueKey('understood'),
           onPressed: Get.back<void>,
+          style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
           child: Text(over ? 'Réessayer' : "J'ai compris"),
         ),
         const SizedBox(height: 8),
@@ -77,7 +78,10 @@ class _AccountLockedViewState extends State<AccountLockedView> {
           onPressed: () => replace(Routes.forgotPin),
           child: const Text(
             'PIN oublié ? Contacter World-Wallet',
-            style: TextStyle(color: AppColors.primaryDark),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

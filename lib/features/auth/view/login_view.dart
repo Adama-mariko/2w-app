@@ -8,12 +8,12 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/phone_utils.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../repositories/auth_repository.dart';
 import '../view_model/login_view_model.dart';
 import '../widgets/auth_message.dart';
 import '../widgets/phone_field.dart';
-import '../widgets/pin_dots.dart';
-import '../widgets/pin_pad.dart';
+import '../widgets/pin_sheet.dart';
 
 /// Écran 4 : « Bon retour » en deux étapes : le numéro, puis le code PIN.
 class LoginView extends StatefulWidget {
@@ -98,15 +98,20 @@ class _LoginViewState extends State<LoginView> {
                   slivers: [
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
-                        child: onPin
-                            ? _PinStep(viewModel: vm, showInline: _showInline)
-                            : _PhoneStep(
+                      child: onPin
+                          ? _PinStep(viewModel: vm, showInline: _showInline)
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                40,
+                                24,
+                                16,
+                              ),
+                              child: _PhoneStep(
                                 viewModel: vm,
                                 message: widget.message,
                               ),
-                      ),
+                            ),
                     ),
                   ],
                 ),
@@ -131,6 +136,8 @@ class _PhoneStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const BrandLogo(size: 52),
+        const SizedBox(height: 24),
         const Text(
           'Bon retour',
           style: TextStyle(
@@ -188,6 +195,20 @@ class _PhoneStep extends StatelessWidget {
             child: const Text('Créer mon compte'),
           ),
         ],
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton(
+            key: const ValueKey('login_forgot_pin_phone'),
+            onPressed: () => push(Routes.forgotPin),
+            child: const Text(
+              'PIN oublié ?',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
         const Spacer(),
         Center(
           child: TextButton(
@@ -203,7 +224,7 @@ class _PhoneStep extends StatelessWidget {
   }
 }
 
-/// Étape 2 : le code PIN au clavier, sans bouton (la connexion part au 4e chiffre).
+/// Étape 2 : le code PIN sur la feuille noire, sans bouton (la connexion part au 4e chiffre).
 class _PinStep extends StatelessWidget {
   const _PinStep({required this.viewModel, required this.showInline});
 
@@ -217,64 +238,71 @@ class _PinStep extends StatelessWidget {
 
     return Column(
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: const ValueKey('login_change_phone'),
-            onPressed: viewModel.isLoading ? null : viewModel.changePhone,
-            icon: const Icon(Icons.arrow_back, size: 18),
-            label: Text(
-              formatInternationalPhone(toInternationalPhone(viewModel.phone)),
-            ),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
-              padding: EdgeInsets.zero,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 24, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('login_change_phone'),
+              onPressed: viewModel.isLoading ? null : viewModel.changePhone,
+              icon: const Icon(Icons.arrow_back, size: 18),
+              label: Text(
+                formatInternationalPhone(toInternationalPhone(viewModel.phone)),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                padding: EdgeInsets.zero,
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        const Text(
-          'Votre code PIN',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Saisissez vos 4 chiffres.',
-          style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 28),
-        PinDots(filled: viewModel.pin.length, hasError: inlineError),
-        SizedBox(
-          height: 44,
-          child: Center(
-            child: viewModel.isLoading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  )
-                : inlineError
-                ? AuthErrorText(error.message)
-                : null,
+        const Padding(
+          padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: BrandLogo(size: 52),
           ),
         ),
         const Spacer(),
-        PinPad(
+        PinSheet(
+          title: 'Votre code PIN',
+          filled: viewModel.pin.length,
+          hasError: inlineError,
           enabled: !viewModel.isLoading,
+          status: viewModel.isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColors.primary,
+                  ),
+                )
+              : inlineError
+              ? Text(
+                  error.message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFFF8A80),
+                    fontSize: 14,
+                  ),
+                )
+              : null,
           onDigit: viewModel.addDigit,
           onDelete: viewModel.deleteDigit,
         ),
-        Center(
-          child: TextButton(
-            key: const ValueKey('login_forgot_pin'),
-            onPressed: () => push(Routes.forgotPin),
-            child: const Text(
-              'PIN oublié ?',
-              style: TextStyle(color: AppColors.primaryDark),
+        SafeArea(
+          top: false,
+          child: Container(
+            width: double.infinity,
+            color: const Color(0xFF111111),
+            child: TextButton(
+              key: const ValueKey('login_forgot_pin'),
+              onPressed: () => push(Routes.forgotPin),
+              child: const Text(
+                'PIN oublié ?',
+                style: TextStyle(color: AppColors.primary),
+              ),
             ),
           ),
         ),

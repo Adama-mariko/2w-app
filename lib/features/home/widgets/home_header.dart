@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 /// « Kofi Mensah » devient « KM ».
 String initialsOf(String name) {
@@ -30,15 +31,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Text(
-          '2W',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: AppColors.primary,
-            letterSpacing: 1,
-          ),
-        ),
+        const BrandLogo(size: 42),
         const Spacer(),
         _Bell(count: unreadCount, onTap: onNotifications),
         const SizedBox(width: 4),
@@ -49,14 +42,21 @@ class HomeHeader extends StatelessWidget {
             key: const ValueKey('home_avatar'),
             onTap: onProfile,
             customBorder: const CircleBorder(),
-            child: CircleAvatar(
-              radius: 20,
-              backgroundColor: AppColors.primarySoft,
-              child: Text(
-                initialsOf(name),
-                style: const TextStyle(
-                  color: AppColors.primaryDark,
-                  fontWeight: FontWeight.w800,
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.primary, width: 2),
+              ),
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.primarySoft,
+                child: Text(
+                  initialsOf(name),
+                  style: const TextStyle(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),

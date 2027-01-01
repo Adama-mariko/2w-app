@@ -8,8 +8,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/amount_format.dart';
-import '../../auth/widgets/pin_dots.dart';
-import '../../auth/widgets/pin_pad.dart';
+import '../../auth/widgets/pin_sheet.dart';
 import '../models/payment_draft.dart';
 import '../repositories/pay_repository.dart';
 import '../view_model/confirm_payment_view_model.dart';
@@ -83,20 +82,25 @@ class _ConfirmViewState extends State<ConfirmView> {
               title: const Text('Confirmer'),
               automaticallyImplyLeading: !vm.isPaying,
             ),
-            body: SafeArea(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+            body: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF6F6F6),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                       child: Column(
                         children: [
                           const Text(
                             'Vous allez payer',
                             style: TextStyle(color: AppColors.textMuted),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
@@ -105,95 +109,62 @@ class _ConfirmViewState extends State<ConfirmView> {
                               style: const TextStyle(
                                 fontSize: 38,
                                 fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'À ${draft.merchant.shopName}',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
+                          const SizedBox(height: 8),
+                          _Row(label: 'À', value: draft.merchant.shopName),
+                          _Row(
+                            label: 'ID marchand',
+                            value: draft.merchant.merchantCode,
+                          ),
+                          const _Row(label: 'Frais', value: '0 FCFA'),
+                          if (vm.balanceAfter != null)
+                            _Row(
+                              label: 'Solde après',
+                              value: formatFcfa(vm.balanceAfter!),
+                              valueKey: const ValueKey('balance_after'),
+                              last: true,
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF7F7F7),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Column(
-                              children: [
-                                _Row(
-                                  label: 'ID marchand',
-                                  value: draft.merchant.merchantCode,
-                                ),
-                                const _Row(label: 'Frais', value: '0 FCFA'),
-                                if (vm.balanceAfter != null)
-                                  _Row(
-                                    label: 'Solde après',
-                                    value: formatFcfa(vm.balanceAfter!),
-                                    valueKey: const ValueKey('balance_after'),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const Spacer(),
-                          const Text(
-                            'Validez avec votre PIN',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          PinDots(
-                            filled: vm.pin.length,
-                            hasError: _message != null,
-                          ),
-                          SizedBox(
-                            height: 40,
-                            child: vm.isPaying
-                                ? const Center(
-                                    child: SizedBox(
-                                      key: ValueKey('paying'),
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                      ),
-                                    ),
-                                  )
-                                : _message == null
-                                ? null
-                                : Center(
-                                    child: Text(
-                                      _message!,
-                                      key: const ValueKey('confirm_error'),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: AppColors.debit,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                          PinPad(
-                            onDigit: vm.addDigit,
-                            onDelete: vm.delete,
-                            enabled: !vm.isPaying,
-                          ),
                         ],
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: PinSheet(
+                    title: 'Validez avec votre PIN',
+                    filled: vm.pin.length,
+                    hasError: _message != null,
+                    status: vm.isPaying
+                        ? const SizedBox(
+                            key: ValueKey('paying'),
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : _message == null
+                        ? null
+                        : Text(
+                            _message!,
+                            key: const ValueKey('confirm_error'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFFFF8A80),
+                              fontSize: 14,
+                            ),
+                          ),
+                    enabled: !vm.isPaying,
+                    onDigit: vm.addDigit,
+                    onDelete: vm.delete,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -203,16 +174,29 @@ class _ConfirmViewState extends State<ConfirmView> {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.valueKey});
+  const _Row({
+    required this.label,
+    required this.value,
+    this.valueKey,
+    this.last = false,
+  });
 
   final String label;
   final String value;
   final Key? valueKey;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(
+                bottom: BorderSide(color: Color(0xFFDDDDDD), width: 0.8),
+              ),
+      ),
       child: Row(
         children: [
           Text(label, style: const TextStyle(color: AppColors.textMuted)),
