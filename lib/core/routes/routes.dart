@@ -10,6 +10,7 @@ import '../../features/auth/view/new_pin_view.dart';
 import '../../features/auth/view/pin_incorrect_view.dart';
 import '../../features/auth/view/register_view.dart';
 import '../../features/auth/view_model/splash_view_model.dart';
+import '../../features/budget/view/budget_view.dart';
 import '../../features/history/view/transaction_detail_view.dart';
 import '../../features/home/models/merchant_info.dart';
 import '../../features/home/models/transaction_item.dart';
@@ -47,6 +48,7 @@ class Routes {
   static const String becomeMerchant = '/become-merchant';
   static const String merchantStatus = '/merchant-status';
   static const String merchantQr = '/merchant-qr';
+  static const String budget = '/budget';
   static const String transactionDetail = '/transaction-detail';
   static const String payScan = '/pay/scan';
   static const String payEnterId = '/pay/enter-id';
@@ -117,6 +119,7 @@ final List<GetPage<dynamic>> appPages = [
     name: Routes.transactionDetail,
     page: () => TransactionDetailView(item: Get.arguments as TransactionItem),
   ),
+  GetPage(name: Routes.budget, page: () => const BudgetView()),
   GetPage(name: Routes.merchantQr, page: () => const MerchantQrView()),
   GetPage(name: Routes.payScan, page: () => const ScanView()),
   GetPage(name: Routes.payEnterId, page: () => const EnterMerchantIdView()),

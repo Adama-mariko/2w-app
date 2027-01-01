@@ -91,3 +91,18 @@ bool isSameDay(DateTime a, DateTime b) {
   final y = b.toUtc();
   return x.year == y.year && x.month == y.month && x.day == y.day;
 }
+
+/// « Aujourd'hui », « Hier » ou « 12 déc. » (puis l'année si elle change), sans l'heure.
+String formatDayLabel(DateTime date, {required DateTime now}) {
+  final d = date.toUtc();
+  final n = now.toUtc();
+  final diff = DateTime.utc(
+    n.year,
+    n.month,
+    n.day,
+  ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
+  if (diff == 0) return "Aujourd'hui";
+  if (diff == 1) return 'Hier';
+  final base = '${d.day} ${_months[d.month - 1]}';
+  return d.year == n.year ? base : '$base ${d.year}';
+}

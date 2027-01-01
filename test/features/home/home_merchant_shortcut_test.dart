@@ -60,6 +60,10 @@ void main() {
             },
           ),
           GetPage(
+            name: Routes.budget,
+            page: () => const Scaffold(body: Text('budget')),
+          ),
+          GetPage(
             name: Routes.payEnterId,
             page: () => const Scaffold(body: Text('saisie')),
           ),
@@ -160,5 +164,14 @@ void main() {
 
     expect(find.text('detail'), findsOneWidget);
     expect(receivedArguments, item);
+  });
+
+  testWidgets('« Budget » ouvre le tableau de bord', (tester) async {
+    await show(tester);
+
+    await tester.tap(find.text('Budget'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('budget'), findsOneWidget);
   });
 }

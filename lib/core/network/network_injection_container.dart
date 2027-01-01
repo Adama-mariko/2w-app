@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/auth/repositories/auth_repository.dart';
 import '../../features/auth/repositories/auth_repository_impl.dart';
+import '../../features/budget/repositories/budget_repository.dart';
+import '../../features/budget/repositories/budget_repository_impl.dart';
 import '../../features/history/repositories/history_repository.dart';
 import '../../features/history/repositories/history_repository_impl.dart';
 import '../../features/home/repositories/home_repository.dart';
@@ -47,6 +49,14 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<BudgetRepository>(
+      () => BudgetRepositoryImpl(
+        functions: sl(),
+        auth: sl(),
+        firestore: sl(),
+        cache: sl(),
+      ),
     )
     ..registerLazySingleton<HistoryRepository>(
       () => HistoryRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),

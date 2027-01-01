@@ -205,7 +205,7 @@ class _Shortcuts extends StatelessWidget {
       ShortcutTile(
         icon: Icons.bar_chart_rounded,
         label: 'Budget',
-        onTap: () => onSoon('Budget'),
+        onTap: () => onOpen(Routes.budget),
       ),
       ShortcutTile(
         icon: Icons.swap_horiz_rounded,
