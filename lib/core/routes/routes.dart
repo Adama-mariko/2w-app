@@ -13,6 +13,14 @@ import '../../features/auth/view_model/splash_view_model.dart';
 import '../../features/home/models/merchant_info.dart';
 import '../../features/merchant/view/become_merchant_view.dart';
 import '../../features/merchant/view/merchant_status_view.dart';
+import '../../features/pay/models/payment_draft.dart';
+import '../../features/pay/models/payment_receipt.dart';
+import '../../features/pay/view/amount_view.dart';
+import '../../features/pay/view/confirm_view.dart';
+import '../../features/pay/view/enter_merchant_id_view.dart';
+import '../../features/pay/view/pay_error_views.dart';
+import '../../features/pay/view/payment_success_view.dart';
+import '../../features/pay/view/scan_view.dart';
 import '../../features/shell/view/coming_soon_view.dart';
 import '../../features/shell/view/main_shell.dart';
 import '../../features/splash/view/splash_view.dart';
@@ -35,6 +43,16 @@ class Routes {
   static const String comingSoon = '/coming-soon';
   static const String becomeMerchant = '/become-merchant';
   static const String merchantStatus = '/merchant-status';
+  static const String payScan = '/pay/scan';
+  static const String payEnterId = '/pay/enter-id';
+  static const String payAmount = '/pay/amount';
+  static const String payConfirm = '/pay/confirm';
+  static const String paySuccess = '/pay/success';
+  static const String payInsufficient = '/pay/insufficient';
+  static const String payTooHigh = '/pay/too-high';
+  static const String payMonthlyCap = '/pay/monthly-cap';
+  static const String payMerchantNotFound = '/pay/merchant-not-found';
+  static const String payUncertain = '/pay/uncertain';
 }
 
 String? _text(Object? value) => value is String ? value : null;
@@ -83,6 +101,40 @@ final List<GetPage<dynamic>> appPages = [
   GetPage(
     name: Routes.merchantStatus,
     page: () => MerchantStatusView(info: Get.arguments as MerchantInfo),
+  ),
+  GetPage(name: Routes.payScan, page: () => const ScanView()),
+  GetPage(name: Routes.payEnterId, page: () => const EnterMerchantIdView()),
+  GetPage(
+    name: Routes.payAmount,
+    page: () => AmountView(draft: Get.arguments as PaymentDraft),
+  ),
+  GetPage(
+    name: Routes.payConfirm,
+    page: () => ConfirmView(draft: Get.arguments as PaymentDraft),
+  ),
+  GetPage(
+    name: Routes.paySuccess,
+    page: () => PaymentSuccessView(receipt: Get.arguments as PaymentReceipt),
+  ),
+  GetPage(
+    name: Routes.payInsufficient,
+    page: () => InsufficientFundsView.fromArguments(Get.arguments),
+  ),
+  GetPage(
+    name: Routes.payTooHigh,
+    page: () => AmountTooHighView.fromArguments(Get.arguments),
+  ),
+  GetPage(
+    name: Routes.payMonthlyCap,
+    page: () => MonthlyCapView.fromArguments(Get.arguments),
+  ),
+  GetPage(
+    name: Routes.payMerchantNotFound,
+    page: () => MerchantNotFoundView(code: _text(Get.arguments) ?? ''),
+  ),
+  GetPage(
+    name: Routes.payUncertain,
+    page: () => UncertainPaymentView.fromArguments(Get.arguments),
   ),
   GetPage(
     name: Routes.comingSoon,

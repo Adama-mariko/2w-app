@@ -33,3 +33,33 @@ String formatRelativeDay(DateTime date, {required DateTime now}) {
   final base = '${d.day} ${_months[d.month - 1]}';
   return d.year == today.year ? base : '$base ${d.year}';
 }
+
+const List<String> _fullMonths = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+/// « 21/12/2026 · 10:42 » : date et heure d'un reçu, à l'heure de Lomé (UTC).
+String formatReceiptDate(DateTime date) {
+  final utc = date.toUtc();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(utc.day)}/${two(utc.month)}/${utc.year} · '
+      '${two(utc.hour)}:${two(utc.minute)}';
+}
+
+/// « 1er janvier » : le jour où le plafond mensuel repart à zéro, depuis [now] (heure de Lomé).
+String formatNextMonthStart(DateTime now) {
+  final utc = now.toUtc();
+  final next = DateTime.utc(utc.year, utc.month + 1);
+  return '1er ${_fullMonths[next.month - 1]}';
+}
