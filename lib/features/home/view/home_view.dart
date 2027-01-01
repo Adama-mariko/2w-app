@@ -62,6 +62,12 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   void _soon(String title) => push(Routes.comingSoon, arguments: title);
 
+  /// Ouvre un écran, puis relit tout au retour : un paiement a pu changer le solde.
+  Future<void> _openAndReload(String route) async {
+    await Get.toNamed<void>(route);
+    if (mounted) await _viewModel.load();
+  }
+
   /// Onboarding marchand : formulaire s'il n'y a pas de demande, sinon son état.
   /// Au retour, on relit tout : la demande a pu être envoyée.
   Future<void> _openMerchantSpace() async {
@@ -127,6 +133,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                         vm.accountState == HomeAccountState.merchantValidated,
                     onSoon: _soon,
                     onMerchantSpace: _openMerchantSpace,
+                    onOpen: _openAndReload,
                   ),
                   const SizedBox(height: 24),
                   _TransactionsSection(
@@ -170,11 +177,15 @@ class _Shortcuts extends StatelessWidget {
     required this.validatedMerchant,
     required this.onSoon,
     required this.onMerchantSpace,
+    required this.onOpen,
   });
 
   final bool validatedMerchant;
   final void Function(String title) onSoon;
   final VoidCallback onMerchantSpace;
+
+  /// Ouvre un écran puis relit l'accueil au retour (le solde a pu changer).
+  final void Function(String route) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -182,12 +193,12 @@ class _Shortcuts extends StatelessWidget {
       ShortcutTile(
         icon: Icons.qr_code_scanner_rounded,
         label: 'Payer\nQR code',
-        onTap: () => onSoon('Scanner le QR code'),
+        onTap: () => onOpen(Routes.payScan),
       ),
       ShortcutTile(
         icon: Icons.keyboard_alt_outlined,
         label: 'Saisie\nID',
-        onTap: () => onSoon("Saisie de l'ID marchand"),
+        onTap: () => onOpen(Routes.payEnterId),
       ),
       ShortcutTile(
         icon: Icons.bar_chart_rounded,

@@ -27,41 +27,50 @@ class MerchantStatusScaffold extends StatelessWidget {
     return Scaffold(
       appBar: appBarTitle == null ? null : AppBar(title: Text(appBarTitle!)),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    const Spacer(),
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: iconColor.withValues(alpha: 0.1),
-                      ),
-                      child: Icon(icon, size: 44, color: iconColor),
+        child: Column(
+          children: [
+            // Le contenu défile s'il est long ; les boutons restent toujours visibles en bas.
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 32,
                     ),
-                    const SizedBox(height: 24),
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink,
-                      ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 88,
+                          height: 88,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: iconColor.withValues(alpha: 0.1),
+                          ),
+                          child: Icon(icon, size: 44, color: iconColor),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ...children,
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    ...children,
-                    const Spacer(),
-                    ...actions,
-                  ],
+                  ),
                 ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: Column(children: actions),
             ),
           ],
         ),
@@ -107,9 +116,11 @@ class InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
+          Flexible(
+            child: Text(
+              label,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

@@ -11,6 +11,8 @@ import '../../features/home/repositories/home_repository.dart';
 import '../../features/home/repositories/home_repository_impl.dart';
 import '../../features/merchant/repositories/merchant_repository.dart';
 import '../../features/merchant/repositories/merchant_repository_impl.dart';
+import '../../features/pay/repositories/pay_repository.dart';
+import '../../features/pay/repositories/pay_repository_impl.dart';
 import '../environnement/environment.dart';
 import '../hive/local_cache.dart';
 import '../preferences/app_preferences.dart';
@@ -43,6 +45,9 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<PayRepository>(
+      () => PayRepositoryImpl(functions: sl(), auth: sl(), cache: sl()),
     )
     ..registerLazySingleton<PhotoService>(CameraPhotoService.new)
     ..registerLazySingleton<MerchantRepository>(

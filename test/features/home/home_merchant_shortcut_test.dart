@@ -48,6 +48,14 @@ void main() {
         ),
         getPages: [
           GetPage(
+            name: Routes.payScan,
+            page: () => const Scaffold(body: Text('scanner')),
+          ),
+          GetPage(
+            name: Routes.payEnterId,
+            page: () => const Scaffold(body: Text('saisie')),
+          ),
+          GetPage(
             name: Routes.becomeMerchant,
             page: () => const Scaffold(body: Text('formulaire')),
           ),
@@ -103,5 +111,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(home.loads, greaterThan(before));
+  });
+
+  testWidgets('« Payer QR code » ouvre le scanner', (tester) async {
+    await show(tester);
+
+    await tester.tap(find.text('Payer\nQR code'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('scanner'), findsOneWidget);
+  });
+
+  testWidgets('« Saisie ID » ouvre la saisie de l\'ID marchand', (
+    tester,
+  ) async {
+    await show(tester);
+
+    await tester.tap(find.text('Saisie\nID'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('saisie'), findsOneWidget);
   });
 }
