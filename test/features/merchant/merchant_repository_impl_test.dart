@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:dartz/dartz.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_storage_mocks/firebase_storage_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -95,4 +99,48 @@ void main() {
     );
     verifyNever(() => functions.call(any(), any()));
   });
+
+  test(
+    'des photos qui ne partent pas : erreur de délai, jamais de chargement sans fin',
+    () async {
+      final slow = MerchantRepositoryImpl(
+        functions: functions,
+        auth: auth,
+        storage: _NeverStorage(),
+        uploadTimeout: const Duration(milliseconds: 50),
+      );
+
+      final result = await slow.submit(
+        shopName: 'Boutique Ama',
+        location: 'Lomé',
+        documents: documents,
+      );
+
+      expect(
+        result.swap().getOrElse(() => throw StateError('')).id,
+        NetworkError.timeoutId,
+      );
+      verifyNever(() => functions.call(any(), any()));
+    },
+  );
+}
+
+class _NeverStorage extends Mock implements FirebaseStorage {
+  @override
+  Reference ref([String? path]) => _NeverRef();
+}
+
+class _NeverRef extends Mock implements Reference {
+  @override
+  UploadTask putData(Uint8List data, [SettableMetadata? metadata]) =>
+      _NeverTask();
+}
+
+/// Un envoi qui ne se termine jamais.
+class _NeverTask extends Mock implements UploadTask {
+  @override
+  Future<S> then<S>(
+    FutureOr<S> Function(TaskSnapshot value) onValue, {
+    Function? onError,
+  }) => Completer<S>().future;
 }

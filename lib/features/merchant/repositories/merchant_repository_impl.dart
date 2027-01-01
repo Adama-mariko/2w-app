@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
@@ -14,11 +15,16 @@ class MerchantRepositoryImpl implements MerchantRepository {
     required this.functions,
     required this.auth,
     required this.storage,
+    this.uploadTimeout = const Duration(seconds: 60),
   });
 
   final FunctionsClient functions;
   final FirebaseAuth auth;
   final FirebaseStorage storage;
+
+  /// Sans réseau, Firebase Storage réessaie pendant des minutes : on coupe avant,
+  /// pour que l'écran affiche une erreur au lieu de charger sans fin.
+  final Duration uploadTimeout;
 
   @override
   Future<Either<NetworkError, Unit>> submit({
@@ -42,7 +48,10 @@ class MerchantRepositoryImpl implements MerchantRepository {
         _upload('merchants/$uid/id_front.jpg', documents.idFront),
         _upload('merchants/$uid/id_back.jpg', documents.idBack),
         _upload('merchants/$uid/photo.jpg', documents.photo),
-      ]);
+      ]).timeout(uploadTimeout);
+    } on TimeoutException {
+      AppLogger.w('Envoi des pièces sans réponse');
+      return Left(NetworkError.timeout());
     } on FirebaseException catch (error) {
       AppLogger.w('Envoi des pièces refusé : ${error.code} · ${error.message}');
       return Left(
