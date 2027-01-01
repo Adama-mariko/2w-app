@@ -4,7 +4,8 @@ import '../../../core/theme/app_colors.dart';
 
 /// Un raccourci de l'accueil (Payer, Saisie ID, Budget…) : un carré arrondi avec une icône
 /// au trait, et son libellé dessous. Avec [badge], la fonction n'existe pas encore : la
-/// tuile reste visible, grisée, et ne fait rien. [dark] : carré noir (les deux paiements).
+/// tuile reste visible, grisée, et ne fait rien. Deux tons de la charte : [dark] carré noir
+/// à icône orange (les deux paiements), sinon carré orange à icône blanche.
 class ShortcutTile extends StatelessWidget {
   const ShortcutTile({
     required this.icon,
@@ -34,8 +35,8 @@ class ShortcutTile extends StatelessWidget {
       box = AppColors.ink;
       glyph = AppColors.primary;
     } else {
-      box = AppColors.primarySoft;
-      glyph = AppColors.primary;
+      box = AppColors.primary;
+      glyph = Colors.white;
     }
 
     return Semantics(
