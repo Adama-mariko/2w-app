@@ -8,6 +8,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/repositories/auth_repository.dart';
+import '../models/transaction_item.dart';
 import '../repositories/home_repository.dart';
 import '../view_model/home_view_model.dart';
 import '../widgets/account_card.dart';
@@ -139,7 +140,8 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                   _TransactionsSection(
                     viewModel: vm,
                     onSeeAll: widget.onSeeAllTransactions,
-                    onOpen: () => _soon('Détail de la transaction'),
+                    onOpen: (item) =>
+                        push(Routes.transactionDetail, arguments: item),
                   ),
                 ],
               ),
@@ -246,7 +248,7 @@ class _TransactionsSection extends StatelessWidget {
 
   final HomeViewModel viewModel;
   final VoidCallback? onSeeAll;
-  final VoidCallback onOpen;
+  final void Function(TransactionItem item) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -288,7 +290,11 @@ class _TransactionsSection extends StatelessWidget {
           )
         else
           for (final item in items)
-            TransactionTile(item: item, now: viewModel.now, onTap: onOpen),
+            TransactionTile(
+              item: item,
+              now: viewModel.now,
+              onTap: () => onOpen(item),
+            ),
       ],
     );
   }

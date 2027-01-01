@@ -8,6 +8,7 @@ import 'package:two_w/core/preferences/app_preferences.dart';
 import 'package:two_w/core/routes/routes.dart';
 import 'package:two_w/core/theme/app_theme.dart';
 import 'package:two_w/features/home/models/merchant_info.dart';
+import 'package:two_w/features/home/models/transaction_item.dart';
 import 'package:two_w/features/home/view/home_view.dart';
 import 'package:two_w/features/home/view_model/home_view_model.dart';
 
@@ -50,6 +51,13 @@ void main() {
           GetPage(
             name: Routes.payScan,
             page: () => const Scaffold(body: Text('scanner')),
+          ),
+          GetPage(
+            name: Routes.transactionDetail,
+            page: () {
+              receivedArguments = Get.arguments;
+              return const Scaffold(body: Text('detail'));
+            },
           ),
           GetPage(
             name: Routes.payEnterId,
@@ -131,5 +139,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('saisie'), findsOneWidget);
+  });
+
+  testWidgets('toucher une transaction de l\'accueil ouvre son détail', (
+    tester,
+  ) async {
+    final item = TransactionItem(
+      id: 't1',
+      kind: TransactionKind.qrPayment,
+      direction: TransactionDirection.credit,
+      amount: 5000,
+      title: 'Kofi Mensah',
+      createdAt: DateTime.utc(2026, 12, 31, 10, 42),
+    );
+    home.transactionsResponse = Right([item]);
+    await show(tester);
+
+    await tester.tap(find.text('Kofi Mensah'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('detail'), findsOneWidget);
+    expect(receivedArguments, item);
   });
 }
