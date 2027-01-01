@@ -93,7 +93,7 @@ class _Validated extends StatelessWidget {
       actions: [
         FilledButton(
           key: const ValueKey('see_qr'),
-          onPressed: () => push(Routes.comingSoon, arguments: 'Mon QR code'),
+          onPressed: () => push(Routes.merchantQr),
           child: const Text('Voir mon QR code'),
         ),
         const SizedBox(height: 8),

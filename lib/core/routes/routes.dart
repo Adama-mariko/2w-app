@@ -12,6 +12,7 @@ import '../../features/auth/view/register_view.dart';
 import '../../features/auth/view_model/splash_view_model.dart';
 import '../../features/home/models/merchant_info.dart';
 import '../../features/merchant/view/become_merchant_view.dart';
+import '../../features/merchant/view/merchant_qr_view.dart';
 import '../../features/merchant/view/merchant_status_view.dart';
 import '../../features/pay/models/payment_draft.dart';
 import '../../features/pay/models/payment_receipt.dart';
@@ -43,6 +44,7 @@ class Routes {
   static const String comingSoon = '/coming-soon';
   static const String becomeMerchant = '/become-merchant';
   static const String merchantStatus = '/merchant-status';
+  static const String merchantQr = '/merchant-qr';
   static const String payScan = '/pay/scan';
   static const String payEnterId = '/pay/enter-id';
   static const String payAmount = '/pay/amount';
@@ -102,6 +104,7 @@ final List<GetPage<dynamic>> appPages = [
     name: Routes.merchantStatus,
     page: () => MerchantStatusView(info: Get.arguments as MerchantInfo),
   ),
+  GetPage(name: Routes.merchantQr, page: () => const MerchantQrView()),
   GetPage(name: Routes.payScan, page: () => const ScanView()),
   GetPage(name: Routes.payEnterId, page: () => const EnterMerchantIdView()),
   GetPage(

@@ -5,6 +5,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../auth/repositories/auth_repository.dart';
 import '../../home/view/home_view.dart';
+import '../../merchant/view/merchant_qr_view.dart';
 import 'coming_soon_view.dart';
 
 /// Le cadre de l'app : les 4 onglets du bas (Accueil, Historique, Mon QR, Paramètres).
@@ -28,7 +29,7 @@ class _MainShellState extends State<MainShell> {
         children: [
           HomeView(onSeeAllTransactions: () => _select(1)),
           const ComingSoonBody(title: 'Historique'),
-          const ComingSoonBody(title: 'Mon QR code'),
+          MerchantQrView(showBack: false, active: _index == 2),
           const _TemporarySettings(),
         ],
       ),
