@@ -136,11 +136,11 @@ flutter_launcher_icons:
   adaptive_icon_foreground: assets/branding/icon_foreground.png
 
 flutter_native_splash:
-  color: '#FF6B00'
+  color: '#FFFFFF'
   image: assets/branding/splash_logo.png
   android: true
   ios: false
   web: false
   android_12:
-    color: '#FF6B00'
-    image: assets/branding/splash_logo.png
+    color: '#FFFFFF'
+    image: assets/branding/splash_logo_android12.png
