@@ -20,6 +20,8 @@ import '../../features/notifications/repositories/notifications_repository_impl.
 import '../../features/notifications/services/push_service.dart';
 import '../../features/pay/repositories/pay_repository.dart';
 import '../../features/pay/repositories/pay_repository_impl.dart';
+import '../../features/profile/repositories/profile_repository.dart';
+import '../../features/profile/repositories/profile_repository_impl.dart';
 import '../environnement/environment.dart';
 import '../hive/local_cache.dart';
 import '../preferences/app_preferences.dart';
@@ -52,6 +54,14 @@ Future<void> initDependencies(Environment environment) async {
     ..registerSingleton<AppPreferences>(AppPreferences(sl<SharedPreferences>()))
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(auth: sl(), firestore: sl(), cache: sl()),
+    )
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(
+        functions: sl(),
+        auth: sl(),
+        storage: sl(),
+        cache: sl(),
+      ),
     )
     ..registerLazySingleton<NotificationsRepository>(
       () =>

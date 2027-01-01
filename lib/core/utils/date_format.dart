@@ -106,3 +106,10 @@ String formatDayLabel(DateTime date, {required DateTime now}) {
   final base = '${d.day} ${_months[d.month - 1]}';
   return d.year == n.year ? base : '$base ${d.year}';
 }
+
+/// « Décembre 2026 » : depuis quand le compte existe (« Membre depuis »).
+String formatMonthYear(DateTime date) {
+  final utc = date.toUtc();
+  final month = _fullMonths[utc.month - 1];
+  return '${month[0].toUpperCase()}${month.substring(1)} ${utc.year}';
+}
