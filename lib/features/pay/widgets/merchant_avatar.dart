@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Pastille orange avec les initiales de la boutique.
+/// Pastille orange pleine avec les initiales de la boutique.
 class MerchantAvatar extends StatelessWidget {
   const MerchantAvatar({required this.initials, this.radius = 22, super.key});
 
@@ -13,11 +13,11 @@ class MerchantAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.primarySoft,
+      backgroundColor: AppColors.primary,
       child: Text(
         initials,
         style: TextStyle(
-          color: AppColors.primaryDark,
+          color: Colors.white,
           fontWeight: FontWeight.w800,
           fontSize: radius * 0.7,
         ),

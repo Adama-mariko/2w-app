@@ -186,9 +186,9 @@ class _PreviewCard extends StatelessWidget {
       key: const ValueKey('merchant_preview'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.primarySoft,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primaryBorder),
+        color: const Color(0xFFEFF9F2),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFBFE5CB)),
       ),
       child: Row(
         children: [

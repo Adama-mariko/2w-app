@@ -80,6 +80,9 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('download_receipt')),
+      );
       await tester.tap(find.byKey(const ValueKey('download_receipt')));
       await tester.pumpAndSettle();
 
@@ -97,6 +100,9 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('download_receipt')),
+      );
       await tester.tap(find.byKey(const ValueKey('download_receipt')));
       await tester.pumpAndSettle();
 

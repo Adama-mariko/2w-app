@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -11,6 +12,8 @@ import '../../home/repositories/home_repository.dart';
 import '../services/qr_poster.dart';
 import '../services/qr_sharer.dart';
 import '../view_model/merchant_qr_view_model.dart';
+
+const Color _night = Color(0xFF0A0A0A);
 
 /// Écran 24 : « Mon QR code » en plein écran, avec le logo 2W au centre.
 /// Sert d'écran seul (bouton retour) et d'onglet « Mon QR » de la barre du bas.
@@ -76,14 +79,23 @@ class _MerchantQrViewState extends State<MerchantQrView>
       value: _viewModel,
       child: Consumer<MerchantQrViewModel>(
         builder: (context, vm, _) => Scaffold(
+          backgroundColor: _night,
           appBar: AppBar(
             title: const Text('Mon QR code'),
             automaticallyImplyLeading: widget.showBack,
+            backgroundColor: _night,
+            foregroundColor: Colors.white,
+            titleTextStyle: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+            ),
+            systemOverlayStyle: SystemUiOverlayStyle.light,
           ),
           body: SafeArea(
             child: switch (vm.state) {
               MerchantQrState.loading => const Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
               MerchantQrState.validated => _QrContent(viewModel: vm),
               MerchantQrState.notMerchant => _Message(
@@ -96,15 +108,9 @@ class _MerchantQrViewState extends State<MerchantQrView>
                 buttonLabel: 'Devenir marchand',
                 onPressed: () => push(Routes.becomeMerchant),
               ),
-              MerchantQrState.pending => _Message(
-                icon: Icons.hourglass_top_rounded,
-                title: 'Validation en cours',
-                text:
-                    'Votre QR code apparaîtra ici dès que votre demande '
-                    'marchand sera validée.',
-                buttonKey: 'see_request',
-                buttonLabel: 'Voir ma demande',
-                onPressed: () =>
+              MerchantQrState.pending => _PendingContent(
+                shopName: vm.merchant?.shopName ?? '',
+                onSeeRequest: () =>
                     push(Routes.merchantStatus, arguments: vm.merchant),
               ),
               MerchantQrState.rejected => _Message(
@@ -148,77 +154,78 @@ class _QrContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final side = (constraints.maxWidth - 80).clamp(180.0, 320.0);
+        final side = (constraints.maxWidth - 112).clamp(160.0, 300.0);
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             children: [
-              Text(
-                viewModel.shopName,
-                key: const ValueKey('qr_shop_name'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                viewModel.code,
-                key: const ValueKey('qr_code_text'),
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
-                  letterSpacing: 1,
+              _TicketCard(
+                shopName: viewModel.shopName,
+                shopKey: const ValueKey('qr_shop_name'),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      color: Colors.white,
+                      child: QrImageView(
+                        key: const ValueKey('qr_image'),
+                        data: viewModel.code,
+                        size: side,
+                        padding: EdgeInsets.zero,
+                        errorCorrectionLevel: QrErrorCorrectLevel.H,
+                        backgroundColor: Colors.white,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: Colors.black,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: Colors.black,
+                        ),
+                        embeddedImage: const AssetImage(qrLogoAsset),
+                        embeddedImageStyle: QrEmbeddedImageStyle(
+                          size: Size(side * 0.2, side * 0.2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      viewModel.code,
+                      key: const ValueKey('qr_code_text'),
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.primary,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Scannez pour payer avec 2W',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border, width: 2),
-                ),
-                child: QrImageView(
-                  key: const ValueKey('qr_image'),
-                  data: viewModel.code,
-                  size: side,
-                  errorCorrectionLevel: QrErrorCorrectLevel.H,
-                  backgroundColor: Colors.white,
-                  eyeStyle: const QrEyeStyle(
-                    eyeShape: QrEyeShape.square,
-                    color: AppColors.ink,
-                  ),
-                  dataModuleStyle: const QrDataModuleStyle(
-                    dataModuleShape: QrDataModuleShape.square,
-                    color: AppColors.ink,
-                  ),
-                  embeddedImage: const AssetImage(qrLogoAsset),
-                  embeddedImageStyle: QrEmbeddedImageStyle(
-                    size: Size(side * 0.2, side * 0.2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Scannez pour payer avec 2W',
-                style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 24),
               if (viewModel.error != null) ...[
                 Text(
                   viewModel.error!,
                   key: const ValueKey('qr_error'),
-                  style: const TextStyle(color: AppColors.debit),
+                  style: const TextStyle(color: Color(0xFFFF8A80)),
                 ),
                 const SizedBox(height: 12),
               ],
               FilledButton.icon(
                 key: const ValueKey('qr_share'),
                 onPressed: viewModel.isBusy ? null : viewModel.share,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF25D366),
+                  disabledBackgroundColor: const Color(0xFF1B5E37),
+                ),
                 icon: const Icon(Icons.ios_share_rounded),
                 label: const Text('Partager sur WhatsApp'),
               ),
@@ -226,6 +233,10 @@ class _QrContent extends StatelessWidget {
               OutlinedButton.icon(
                 key: const ValueKey('qr_print'),
                 onPressed: viewModel.isBusy ? null : viewModel.printOrSave,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                ),
                 icon: const Icon(Icons.download_rounded),
                 label: const Text('Télécharger / imprimer'),
               ),
@@ -233,6 +244,145 @@ class _QrContent extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Carte blanche à liseré orange en haut, avec le nom de la boutique.
+class _TicketCard extends StatelessWidget {
+  const _TicketCard({
+    required this.shopName,
+    required this.child,
+    this.shopKey,
+  });
+
+  final String shopName;
+  final Widget child;
+  final Key? shopKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          children: [
+            Text(
+              shopName,
+              key: shopKey,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
+              ),
+            ),
+            const SizedBox(height: 16),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Écran 25 : le QR code n'existe pas encore, la demande est en cours de validation.
+class _PendingContent extends StatelessWidget {
+  const _PendingContent({required this.shopName, required this.onSeeRequest});
+
+  final String shopName;
+  final VoidCallback onSeeRequest;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      child: Column(
+        children: [
+          _TicketCard(
+            shopName: shopName,
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 32,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F1F1),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.lock_rounded,
+                        size: 44,
+                        color: Color(0xFFE0A100),
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'Votre QR code sera disponible après validation de '
+                        'votre compte.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'En attente de validation',
+                  key: ValueKey('qr_message_title'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFD98200),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Vous serez notifié dès que c\'est fait',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Opacity(
+            opacity: 0.35,
+            child: OutlinedButton(
+              onPressed: null,
+              child: Text('Partager sur WhatsApp'),
+            ),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            key: const ValueKey('see_request'),
+            onPressed: onSeeRequest,
+            child: const Text(
+              'Voir ma demande',
+              style: TextStyle(color: AppColors.primary),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -262,7 +412,7 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: AppColors.textMuted),
+            Icon(icon, size: 56, color: const Color(0xFF888888)),
             const SizedBox(height: 16),
             Text(
               title,
@@ -271,7 +421,7 @@ class _Message extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink,
+                color: Colors.white,
               ),
             ),
             const SizedBox(height: 8),
@@ -281,7 +431,7 @@ class _Message extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.4,
-                color: AppColors.textSecondary,
+                color: Color(0xFFBBBBBB),
               ),
             ),
             const SizedBox(height: 24),

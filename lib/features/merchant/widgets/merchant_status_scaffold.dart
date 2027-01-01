@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/status_badge.dart';
+import '../../history/widgets/dotted_divider.dart';
 
 /// Écrans plein écran de l'espace marchand (demande envoyée, activé, refusé) :
 /// icône, titre, contenu, puis les boutons en bas.
@@ -12,11 +14,13 @@ class MerchantStatusScaffold extends StatelessWidget {
     required this.actions,
     this.iconColor = AppColors.primary,
     this.appBarTitle,
+    this.outlined = false,
     super.key,
   });
 
   final IconData icon;
   final Color iconColor;
+  final bool outlined;
   final String title;
   final String? appBarTitle;
   final List<Widget> children;
@@ -29,48 +33,33 @@ class MerchantStatusScaffold extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // Le contenu défile s'il est long ; les boutons restent toujours visibles en bas.
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - 32,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+                child: Column(
+                  children: [
+                    StatusBadge(
+                      icon: icon,
+                      color: iconColor,
+                      outlined: outlined,
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 88,
-                          height: 88,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: iconColor.withValues(alpha: 0.1),
-                          ),
-                          child: Icon(icon, size: 44, color: iconColor),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        ...children,
-                      ],
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    ...children,
+                    const SizedBox(height: 20),
+                    ...actions,
+                  ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: Column(children: actions),
             ),
           ],
         ),
@@ -153,11 +142,17 @@ class InfoCard extends StatelessWidget {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        color: const Color(0xFFF6F6F6),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(children: children),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const DottedDivider(),
+            children[i],
+          ],
+        ],
+      ),
     );
   }
 }

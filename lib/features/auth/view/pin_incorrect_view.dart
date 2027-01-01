@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../merchant/widgets/merchant_status_scaffold.dart';
 import '../widgets/auth_message.dart';
 
 /// Écran 29 : « PIN incorrect » avec le nombre d'essais restants.
@@ -29,7 +30,10 @@ class PinIncorrectView extends StatelessWidget {
           onPressed: () => replace(Routes.forgotPin),
           child: const Text(
             'PIN oublié ?',
-            style: TextStyle(color: AppColors.primaryDark),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -41,8 +45,11 @@ class PinIncorrectView extends StatelessWidget {
               : 'Il vous reste $left essais.',
           bold: true,
         ),
-        const SizedBox(height: 6),
-        const StatusText('Après 3 erreurs : compte bloqué 15 min.'),
+        const InfoCard(
+          children: [
+            InfoRow(label: 'Après 3 erreurs', value: 'Compte bloqué 15 min'),
+          ],
+        ),
       ],
     );
   }

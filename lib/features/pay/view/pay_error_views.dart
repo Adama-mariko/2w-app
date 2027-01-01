@@ -28,7 +28,10 @@ Widget _homeButton() => TextButton(
   onPressed: () => offAll(Routes.home),
   child: const Text(
     'Retour à l\'accueil',
-    style: TextStyle(color: AppColors.primaryDark),
+    style: TextStyle(
+      color: AppColors.textSecondary,
+      fontWeight: FontWeight.w700,
+    ),
   ),
 );
 

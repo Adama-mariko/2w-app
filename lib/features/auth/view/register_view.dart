@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../view_model/register_view_model.dart';
 import '../widgets/phone_field.dart';
 
@@ -46,10 +47,12 @@ class _RegisterViewState extends State<RegisterView> {
         builder: (context, vm, _) => Scaffold(
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+              padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const BrandLogo(size: 52),
+                  const SizedBox(height: 24),
                   const Text(
                     'Créer mon compte',
                     style: TextStyle(

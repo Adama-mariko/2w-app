@@ -85,10 +85,26 @@ class PinSetupBody extends StatelessWidget {
                         : null,
                   ),
                   const Spacer(),
-                  PinPad(
-                    enabled: !viewModel.isLoading,
-                    onDigit: viewModel.addDigit,
-                    onDelete: viewModel.deleteDigit,
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(28),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 16,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
+                    ),
+                    child: PinPad(
+                      enabled: !viewModel.isLoading,
+                      onDigit: viewModel.addDigit,
+                      onDelete: viewModel.deleteDigit,
+                    ),
                   ),
                 ],
               ),
@@ -130,18 +146,15 @@ class _Step extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: active ? AppColors.primarySoft : Colors.transparent,
+        color: active ? AppColors.primary : const Color(0xFFF1F1F1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: active ? AppColors.primaryBorder : AppColors.border,
-        ),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: active ? AppColors.primaryDark : AppColors.textMuted,
+          color: active ? Colors.white : AppColors.textMuted,
         ),
       ),
     );

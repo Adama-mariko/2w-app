@@ -29,7 +29,10 @@ class AccountBlockedView extends StatelessWidget {
           onPressed: () => offAll(Routes.login),
           child: const Text(
             'Retour à la connexion',
-            style: TextStyle(color: AppColors.primaryDark),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
