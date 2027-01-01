@@ -63,3 +63,31 @@ String formatNextMonthStart(DateTime now) {
   final next = DateTime.utc(utc.year, utc.month + 1);
   return '1er ${_fullMonths[next.month - 1]}';
 }
+
+/// « 10:42 » : l'heure à Lomé (UTC).
+String formatTime(DateTime date) {
+  final utc = date.toUtc();
+  return '${_two(utc.hour)}:${_two(utc.minute)}';
+}
+
+/// Titre d'un groupe de l'historique : « AUJOURD'HUI », « HIER », « 15 DÉC. » (+ année si elle change).
+String formatDayHeader(DateTime date, {required DateTime now}) {
+  final d = date.toUtc();
+  final n = now.toUtc();
+  final diff = DateTime.utc(
+    n.year,
+    n.month,
+    n.day,
+  ).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
+  if (diff == 0) return "AUJOURD'HUI";
+  if (diff == 1) return 'HIER';
+  final base = '${d.day} ${_months[d.month - 1].toUpperCase()}';
+  return d.year == n.year ? base : '$base ${d.year}';
+}
+
+/// Vrai quand [a] et [b] tombent le même jour à Lomé (UTC).
+bool isSameDay(DateTime a, DateTime b) {
+  final x = a.toUtc();
+  final y = b.toUtc();
+  return x.year == y.year && x.month == y.month && x.day == y.day;
+}

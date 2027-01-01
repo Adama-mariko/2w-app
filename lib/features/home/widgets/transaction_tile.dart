@@ -11,6 +11,7 @@ class TransactionTile extends StatelessWidget {
     required this.item,
     required this.now,
     required this.onTap,
+    this.timeOnly = false,
     super.key,
   });
 
@@ -18,11 +19,16 @@ class TransactionTile extends StatelessWidget {
   final DateTime now;
   final VoidCallback onTap;
 
+  /// Dans l'historique, le jour est déjà dans le titre du groupe : on ne montre que l'heure.
+  final bool timeOnly;
+
   @override
   Widget build(BuildContext context) {
     final color = item.isCredit ? AppColors.credit : AppColors.debit;
     final sign = item.isCredit ? '+' : '−';
-    final when = formatRelativeDay(item.createdAt, now: now);
+    final when = timeOnly
+        ? formatTime(item.createdAt)
+        : formatRelativeDay(item.createdAt, now: now);
 
     return InkWell(
       onTap: onTap,

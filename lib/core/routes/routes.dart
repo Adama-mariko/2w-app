@@ -10,7 +10,9 @@ import '../../features/auth/view/new_pin_view.dart';
 import '../../features/auth/view/pin_incorrect_view.dart';
 import '../../features/auth/view/register_view.dart';
 import '../../features/auth/view_model/splash_view_model.dart';
+import '../../features/history/view/transaction_detail_view.dart';
 import '../../features/home/models/merchant_info.dart';
+import '../../features/home/models/transaction_item.dart';
 import '../../features/merchant/view/become_merchant_view.dart';
 import '../../features/merchant/view/merchant_qr_view.dart';
 import '../../features/merchant/view/merchant_status_view.dart';
@@ -45,6 +47,7 @@ class Routes {
   static const String becomeMerchant = '/become-merchant';
   static const String merchantStatus = '/merchant-status';
   static const String merchantQr = '/merchant-qr';
+  static const String transactionDetail = '/transaction-detail';
   static const String payScan = '/pay/scan';
   static const String payEnterId = '/pay/enter-id';
   static const String payAmount = '/pay/amount';
@@ -98,11 +101,21 @@ final List<GetPage<dynamic>> appPages = [
     page: () => AccountLockedView(lockedUntilMs: Get.arguments as int?),
   ),
   GetPage(name: Routes.accountBlocked, page: () => const AccountBlockedView()),
-  GetPage(name: Routes.home, page: () => const MainShell()),
+  GetPage(
+    name: Routes.home,
+    // `arguments` = numéro de l'onglet à ouvrir (1 = Historique), 0 par défaut.
+    page: () => MainShell(
+      initialIndex: Get.arguments is int ? Get.arguments as int : 0,
+    ),
+  ),
   GetPage(name: Routes.becomeMerchant, page: () => const BecomeMerchantView()),
   GetPage(
     name: Routes.merchantStatus,
     page: () => MerchantStatusView(info: Get.arguments as MerchantInfo),
+  ),
+  GetPage(
+    name: Routes.transactionDetail,
+    page: () => TransactionDetailView(item: Get.arguments as TransactionItem),
   ),
   GetPage(name: Routes.merchantQr, page: () => const MerchantQrView()),
   GetPage(name: Routes.payScan, page: () => const ScanView()),

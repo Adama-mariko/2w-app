@@ -16,6 +16,10 @@ class TransactionItem extends Equatable {
     required this.title,
     required this.createdAt,
     this.reference = '',
+    this.fee = 0,
+    this.otherPhone = '',
+    this.merchantCode = '',
+    this.balanceAfter,
   });
 
   final String id;
@@ -29,6 +33,18 @@ class TransactionItem extends Equatable {
   final String title;
   final String reference;
   final DateTime createdAt;
+
+  /// Frais en FCFA (0 en V1).
+  final int fee;
+
+  /// Le numéro du client, visible seulement par le marchand qui a reçu le paiement.
+  final String otherPhone;
+
+  /// L'ID du marchand payé (ou du marchand lui-même).
+  final String merchantCode;
+
+  /// Le solde de l'utilisateur juste après cette opération, s'il est connu.
+  final int? balanceAfter;
 
   bool get isCredit => direction == TransactionDirection.credit;
 
@@ -58,6 +74,8 @@ class TransactionItem extends Equatable {
         title: 'World-Wallet',
         reference: data['reference'] as String? ?? '',
         createdAt: created.toDate().toUtc(),
+        fee: (data['fee'] as num?)?.toInt() ?? 0,
+        balanceAfter: (data['recipientBalanceAfter'] as num?)?.toInt(),
       );
     }
 
@@ -80,6 +98,14 @@ class TransactionItem extends Equatable {
       title: other ?? '',
       reference: data['reference'] as String? ?? '',
       createdAt: created.toDate().toUtc(),
+      fee: (data['fee'] as num?)?.toInt() ?? 0,
+      // Le numéro du client n'est montré qu'au marchand qui reçoit.
+      otherPhone: paid ? '' : data['payerPhone'] as String? ?? '',
+      merchantCode: data['merchantCode'] as String? ?? '',
+      balanceAfter:
+          ((paid ? data['payerBalanceAfter'] : data['merchantBalanceAfter'])
+                  as num?)
+              ?.toInt(),
     );
   }
 
@@ -100,6 +126,10 @@ class TransactionItem extends Equatable {
         createdAt:
             DateTime.tryParse(json['createdAt'] as String? ?? '')?.toUtc() ??
             DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        fee: (json['fee'] as num?)?.toInt() ?? 0,
+        otherPhone: json['otherPhone'] as String? ?? '',
+        merchantCode: json['merchantCode'] as String? ?? '',
+        balanceAfter: (json['balanceAfter'] as num?)?.toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -110,6 +140,10 @@ class TransactionItem extends Equatable {
     'title': title,
     'reference': reference,
     'createdAt': createdAt.toUtc().toIso8601String(),
+    'fee': fee,
+    'otherPhone': otherPhone,
+    'merchantCode': merchantCode,
+    'balanceAfter': balanceAfter,
   };
 
   @override
@@ -121,5 +155,9 @@ class TransactionItem extends Equatable {
     title,
     reference,
     createdAt,
+    fee,
+    otherPhone,
+    merchantCode,
+    balanceAfter,
   ];
 }
