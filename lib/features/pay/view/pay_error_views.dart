@@ -241,7 +241,8 @@ class UncertainPaymentView extends StatelessWidget {
       actions: [
         FilledButton(
           key: const ValueKey('see_history'),
-          onPressed: () => push(Routes.comingSoon, arguments: 'Historique'),
+          // Accueil, ouvert directement sur l'onglet Historique.
+          onPressed: () => offAll(Routes.home, arguments: 1),
           child: const Text('Voir mon historique'),
         ),
         const SizedBox(height: 8),

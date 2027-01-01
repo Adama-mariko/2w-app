@@ -116,9 +116,9 @@ void main() {
 
     expect(find.text('Kofi Mensah'), findsOneWidget);
     expect(find.text('Paiement reçu · 10:42'), findsOneWidget);
-    expect(find.text('+5\u00A0000\u00A0F'), findsOneWidget);
+    expect(find.text('+\u00A05\u00A0000\u00A0F'), findsOneWidget);
     expect(find.text('Chez Mama Afi'), findsOneWidget);
-    expect(find.text('−2\u00A0500\u00A0F'), findsOneWidget);
+    expect(find.text('−\u00A02\u00A0500\u00A0F'), findsOneWidget);
   });
 
   testWidgets('écran 9 · en attente : bandeau « Validation en cours »', (

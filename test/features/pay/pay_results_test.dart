@@ -233,6 +233,21 @@ void main() {
       },
     );
 
+    testWidgets('36 · « Voir mon historique » ouvre l\'onglet Historique', (
+      tester,
+    ) async {
+      final log = await pumpPayApp(
+        tester,
+        const UncertainPaymentView(amount: 5000, merchant: 'Boutique Ama'),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('see_history')));
+      await tester.pumpAndSettle();
+
+      expect(log.visited, [Routes.home]);
+      expect(log.arguments[Routes.home], 1);
+    });
+
     testWidgets('les arguments de navigation sont relus sans planter', (
       tester,
     ) async {
