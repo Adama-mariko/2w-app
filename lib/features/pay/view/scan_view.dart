@@ -149,41 +149,20 @@ class _ScanViewState extends State<ScanView> {
                   child: const SizedBox.expand(),
                 ),
               if (_denied) const _CameraDenied(),
-              SafeArea(
+              const SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        key: const ValueKey('scan_close'),
-                        tooltip: 'Fermer',
-                        onPressed: Get.back<void>,
-                        icon: const Icon(Icons.close, color: Colors.white),
+                  padding: EdgeInsets.only(top: 16),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      'Scanner pour payer',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const Expanded(
-                        child: Text(
-                          'Scanner pour payer',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (_controller != null && !_denied)
-                        IconButton(
-                          key: const ValueKey('scan_torch'),
-                          tooltip: 'Lampe',
-                          onPressed: () => _controller!.toggleTorch(),
-                          icon: const Icon(
-                            Icons.flash_on_rounded,
-                            color: Colors.white,
-                          ),
-                        )
-                      else
-                        const SizedBox(width: 48),
-                    ],
+                    ),
                   ),
                 ),
               ),
