@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'pin_dots.dart';
-import 'pin_pad.dart';
+import 'pin_entry.dart';
 
-/// Feuille noire aux coins arrondis du bas de l'écran : titre, pastilles et clavier
+/// Feuille noire aux coins arrondis du bas de l'écran : titre et pastilles (le clavier est celui du téléphone)
 /// (validation du paiement, code PIN de connexion).
 class PinSheet extends StatelessWidget {
   const PinSheet({
@@ -31,7 +30,7 @@ class PinSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       decoration: const BoxDecoration(
         color: Color(0xFF111111),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -48,14 +47,14 @@ class PinSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          PinDots(filled: filled, hasError: hasError),
-          SizedBox(height: 36, child: Center(child: status)),
-          PinPad(
-            dark: true,
+          PinEntry(
+            filled: filled,
+            hasError: hasError,
             enabled: enabled,
             onDigit: onDigit,
             onDelete: onDelete,
           ),
+          SizedBox(height: 40, child: Center(child: status)),
         ],
       ),
     );

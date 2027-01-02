@@ -6,10 +6,10 @@ import '../../../core/common/view_models/base_view_model.dart';
 import '../../../core/network/network_error.dart';
 import '../../../core/network/network_injection_container.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/centered_scroll.dart';
 import '../../auth/repositories/auth_repository.dart';
 import '../../auth/widgets/auth_message.dart';
-import '../../auth/widgets/pin_dots.dart';
-import '../../auth/widgets/pin_pad.dart';
+import '../../auth/widgets/pin_entry.dart';
 import '../view_model/change_pin_view_model.dart';
 
 /// « Changer mon code PIN » : PIN actuel, nouveau PIN, confirmation.
@@ -79,76 +79,66 @@ class _ChangePinViewState extends State<ChangePinView> {
               title: const Text('Changer mon code PIN'),
             ),
             body: SafeArea(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                      child: Column(
-                        children: [
-                          Text(
-                            'Étape ${vm.step.index + 1} sur 3',
-                            key: const ValueKey('pin_step'),
-                            style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            title,
-                            key: const ValueKey('pin_title'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            subtitle,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              height: 1.4,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          PinDots(
-                            filled: vm.entry.length,
-                            hasError: vm.message != null,
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            height: 48,
-                            child: vm.isLoading
-                                ? const Center(
-                                    child: SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                      ),
-                                    ),
-                                  )
-                                : vm.message != null
-                                ? AuthErrorText(vm.message!)
-                                : null,
-                          ),
-                          const Spacer(),
-                          PinPad(
-                            enabled: !vm.isLoading,
-                            onDigit: vm.addDigit,
-                            onDelete: vm.deleteDigit,
-                          ),
-                        ],
+              child: CenteredScroll(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Étape ${vm.step.index + 1} sur 3',
+                      key: const ValueKey('pin_step'),
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      key: const ValueKey('pin_title'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    PinEntry(
+                      filled: vm.entry.length,
+                      hasError: vm.message != null,
+                      enabled: !vm.isLoading,
+                      onDigit: vm.addDigit,
+                      onDelete: vm.deleteDigit,
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 48,
+                      child: vm.isLoading
+                          ? const Center(
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                ),
+                              ),
+                            )
+                          : vm.message != null
+                          ? AuthErrorText(vm.message!)
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           );

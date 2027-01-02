@@ -50,7 +50,7 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const ValueKey('pin_key_0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pin_input')), findsOneWidget);
   });
 
   testWidgets('connexion avec le clavier système ouvert : aucun débordement', (
@@ -72,7 +72,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('login_continue')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pin_input')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Clavier du téléphone ouvert : il mange environ 40 % de la hauteur.

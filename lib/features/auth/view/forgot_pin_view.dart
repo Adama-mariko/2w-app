@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/external_links.dart';
 import '../../../core/utils/phone_utils.dart';
+import '../../../core/widgets/centered_scroll.dart';
 import '../widgets/phone_field.dart';
 
 /// Écran 5 : « PIN oublié » — la réinitialisation passe par World-Wallet (WhatsApp).
@@ -33,13 +34,14 @@ class _ForgotPinViewState extends State<ForgotPinView> {
     return Scaffold(
       appBar: AppBar(title: const Text('PIN oublié')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+        child: CenteredScroll(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
                 'Contactez World-Wallet',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
@@ -49,6 +51,7 @@ class _ForgotPinViewState extends State<ForgotPinView> {
               const SizedBox(height: 10),
               const Text(
                 'Votre PIN sera réinitialisé par l\'équipe après vérification de votre identité.',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.4,
@@ -101,6 +104,7 @@ class _ForgotPinViewState extends State<ForgotPinView> {
                 const SizedBox(height: 12),
                 const Text(
                   'Impossible d\'ouvrir WhatsApp. Contactez World-Wallet directement.',
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.debit),
                 ),
               ],

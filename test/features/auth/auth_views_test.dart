@@ -11,7 +11,7 @@ import 'package:two_w/features/auth/view/login_view.dart';
 import 'package:two_w/features/auth/view/pin_incorrect_view.dart';
 import 'package:two_w/features/auth/view/register_view.dart';
 import 'package:two_w/features/auth/widgets/pin_dots.dart';
-import 'package:two_w/features/auth/widgets/pin_pad.dart';
+import 'package:two_w/features/auth/widgets/pin_entry.dart';
 
 import '../../support/fake_auth_repository.dart';
 
@@ -36,38 +36,57 @@ Widget app(Widget child) => MaterialApp(
 void main() {
   loginViewTests();
 
-  group('PinPad', () {
-    testWidgets('envoie les chiffres et l\'effacement', (tester) async {
-      final digits = <String>[];
-      var deletes = 0;
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: PinPad(onDigit: digits.add, onDelete: () => deletes++),
+  group('PinEntry', () {
+    Widget harness(
+      List<String> digits,
+      void Function() onDelete, {
+      bool enabled = true,
+    }) => app(
+      Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => PinEntry(
+            filled: digits.length,
+            enabled: enabled,
+            onDigit: (d) => setState(() => digits.add(d)),
+            onDelete: () => setState(() {
+              onDelete();
+              digits.removeLast();
+            }),
           ),
         ),
-      );
+      ),
+    );
 
-      await tester.tap(find.byKey(const ValueKey('pin_key_7')));
-      await tester.tap(find.byKey(const ValueKey('pin_key_0')));
-      await tester.tap(find.byKey(const ValueKey('pin_key_⌫')));
+    testWidgets('envoie les chiffres tapés et l\'effacement', (tester) async {
+      final digits = <String>[];
+      var deletes = 0;
+      await tester.pumpWidget(harness(digits, () => deletes++));
 
+      await tester.enterText(find.byKey(const ValueKey('pin_input')), '70');
+      await tester.pump();
       expect(digits, ['7', '0']);
+
+      await tester.enterText(find.byKey(const ValueKey('pin_input')), '7');
+      await tester.pump();
       expect(deletes, 1);
+      expect(digits, ['7']);
     });
 
     testWidgets('désactivé : rien n\'est envoyé', (tester) async {
       final digits = <String>[];
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: PinPad(onDigit: digits.add, onDelete: () {}, enabled: false),
-          ),
-        ),
-      );
+      await tester.pumpWidget(harness(digits, () {}, enabled: false));
 
-      await tester.tap(find.byKey(const ValueKey('pin_key_5')));
+      await tester.enterText(find.byKey(const ValueKey('pin_input')), '5');
       expect(digits, isEmpty);
+    });
+
+    testWidgets('ne garde que des chiffres, 4 au maximum', (tester) async {
+      final digits = <String>[];
+      await tester.pumpWidget(harness(digits, () {}));
+
+      await tester.enterText(find.byKey(const ValueKey('pin_input')), '1a2345');
+      await tester.pump();
+      expect(digits, ['1', '2', '3', '4']);
     });
   });
 
@@ -252,7 +271,7 @@ void loginViewTests() {
       );
       expect(find.text('Se connecter'), findsOneWidget);
       expect(button().onPressed, isNull);
-      expect(find.byKey(const ValueKey('pin_key_1')), findsNothing);
+      expect(find.byKey(const ValueKey('pin_input')), findsNothing);
 
       await tester.enterText(
         find.byKey(const ValueKey('login_phone')),
@@ -282,7 +301,7 @@ void loginViewTests() {
       await tester.pumpAndSettle();
 
       expect(find.text('Votre code PIN'), findsOneWidget);
-      expect(find.byKey(const ValueKey('pin_key_5')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin_input')), findsOneWidget);
       expect(find.byKey(const ValueKey('login_forgot_pin')), findsOneWidget);
       expect(find.text('+228 90 12 34 56'), findsOneWidget);
       expect(find.byKey(const ValueKey('login_continue')), findsNothing);
@@ -311,7 +330,7 @@ void loginViewTests() {
         find.byKey(const ValueKey('login_create_account')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('pin_key_5')), findsNothing);
+      expect(find.byKey(const ValueKey('pin_input')), findsNothing);
     });
 
     testWidgets('le numéro affiché permet de revenir à l\'étape 1', (
@@ -330,7 +349,7 @@ void loginViewTests() {
       await tester.pump();
 
       expect(find.byKey(const ValueKey('login_continue')), findsOneWidget);
-      expect(find.byKey(const ValueKey('pin_key_5')), findsNothing);
+      expect(find.byKey(const ValueKey('pin_input')), findsNothing);
     });
   });
 }

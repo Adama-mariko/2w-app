@@ -452,7 +452,9 @@ void main() {
   });
 
   group('Écran « Changer mon code PIN »', () {
-    testWidgets('le parcours complet avec le clavier', (tester) async {
+    testWidgets('le parcours complet avec le clavier du téléphone', (
+      tester,
+    ) async {
       final calls = <(String, String)>[];
       final log = await pumpPayApp(
         tester,
@@ -471,8 +473,11 @@ void main() {
       expect(find.text('Votre PIN actuel'), findsOneWidget);
 
       Future<void> enter(String digits) async {
-        for (final d in digits.split('')) {
-          await tester.tap(find.text(d));
+        for (var i = 1; i <= digits.length; i++) {
+          await tester.enterText(
+            find.byKey(const ValueKey('pin_input')),
+            digits.substring(0, i),
+          );
           await tester.pump();
         }
         await tester.pumpAndSettle();
