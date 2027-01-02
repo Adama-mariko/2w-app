@@ -368,8 +368,11 @@ void main() {
     );
 
     Future<void> typePin(WidgetTester tester, String pin) async {
-      for (final digit in pin.split('')) {
-        await tester.tap(find.byKey(ValueKey('pin_key_$digit')));
+      for (var i = 1; i <= pin.length; i++) {
+        await tester.enterText(
+          find.byKey(const ValueKey('pin_input')),
+          pin.substring(0, i),
+        );
         await tester.pump();
       }
     }

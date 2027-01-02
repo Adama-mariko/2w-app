@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/centered_scroll.dart';
 import '../view_model/pin_setup_view_model.dart';
 import 'auth_message.dart';
-import 'pin_dots.dart';
-import 'pin_pad.dart';
+import 'pin_entry.dart';
 
 /// Corps commun de « Création du code PIN » et « Nouveau PIN » : deux étapes et le clavier.
 class PinSetupBody extends StatelessWidget {
@@ -27,90 +27,62 @@ class PinSetupBody extends StatelessWidget {
     final error = viewModel.error;
 
     return SafeArea(
-      // Défilable : sur un petit écran le clavier ne doit jamais être coupé.
-      child: CustomScrollView(
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: Column(
-                children: [
-                  if (banner != null) ...[banner!, const SizedBox(height: 16)],
-                  _Steps(confirming: confirming),
-                  const SizedBox(height: 24),
-                  Text(
-                    confirming ? 'Confirmez votre PIN' : title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    confirming ? 'Saisissez-le une seconde fois.' : subtitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 1.4,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  PinDots(
-                    filled: viewModel.entry.length,
-                    hasError: viewModel.mismatch || error != null,
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 40,
-                    child: viewModel.isLoading
-                        ? const Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                              ),
-                            ),
-                          )
-                        : viewModel.mismatch
-                        ? const AuthErrorText(
-                            'Les deux PIN sont différents. Recommencez.',
-                          )
-                        : error != null
-                        ? AuthErrorText(error.message)
-                        : null,
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 16,
-                          offset: const Offset(0, -4),
-                        ),
-                      ],
-                    ),
-                    child: PinPad(
-                      enabled: !viewModel.isLoading,
-                      onDigit: viewModel.addDigit,
-                      onDelete: viewModel.deleteDigit,
-                    ),
-                  ),
-                ],
+      // Centré et défilable : le clavier du téléphone ne coupe jamais le contenu.
+      child: CenteredScroll(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (banner != null) ...[banner!, const SizedBox(height: 16)],
+            _Steps(confirming: confirming),
+            const SizedBox(height: 24),
+            Text(
+              confirming ? 'Confirmez votre PIN' : title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: AppColors.ink,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              confirming ? 'Saisissez-le une seconde fois.' : subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                height: 1.4,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 28),
+            PinEntry(
+              filled: viewModel.entry.length,
+              hasError: viewModel.mismatch || error != null,
+              enabled: !viewModel.isLoading,
+              onDigit: viewModel.addDigit,
+              onDelete: viewModel.deleteDigit,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 40,
+              child: viewModel.isLoading
+                  ? const Center(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                    )
+                  : viewModel.mismatch
+                  ? const AuthErrorText(
+                      'Les deux PIN sont différents. Recommencez.',
+                    )
+                  : error != null
+                  ? AuthErrorText(error.message)
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }

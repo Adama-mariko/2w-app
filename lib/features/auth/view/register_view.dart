@@ -5,6 +5,7 @@ import '../../../core/routes/navigation.dart';
 import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/brand_logo.dart';
+import '../../../core/widgets/centered_scroll.dart';
 import '../view_model/register_view_model.dart';
 import '../widgets/phone_field.dart';
 
@@ -46,15 +47,16 @@ class _RegisterViewState extends State<RegisterView> {
       child: Consumer<RegisterViewModel>(
         builder: (context, vm, _) => Scaffold(
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+            child: CenteredScroll(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const BrandLogo(size: 52),
+                  const Center(child: BrandLogo(size: 56)),
                   const SizedBox(height: 24),
                   const Text(
                     'Créer mon compte',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
@@ -64,6 +66,7 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 8),
                   const Text(
                     'Quelques secondes suffisent.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
                       color: AppColors.textSecondary,
@@ -73,6 +76,7 @@ class _RegisterViewState extends State<RegisterView> {
                     const SizedBox(height: 16),
                     Text(
                       widget.message!,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.debit),
                     ),
                   ],
@@ -103,6 +107,7 @@ class _RegisterViewState extends State<RegisterView> {
                   const SizedBox(height: 12),
                   const Text(
                     'Vous choisirez ensuite un code PIN à 4 chiffres.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 32),

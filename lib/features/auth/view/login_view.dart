@@ -9,6 +9,7 @@ import '../../../core/routes/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/widgets/brand_logo.dart';
+import '../../../core/widgets/centered_scroll.dart';
 import '../repositories/auth_repository.dart';
 import '../view_model/login_view_model.dart';
 import '../widgets/auth_message.dart';
@@ -94,27 +95,24 @@ class _LoginViewState extends State<LoginView> {
             child: Scaffold(
               body: SafeArea(
                 // Défilable : le clavier système ou un petit écran ne coupent rien.
-                child: CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: onPin
-                          ? _PinStep(viewModel: vm, showInline: _showInline)
-                          : Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                24,
-                                40,
-                                24,
-                                16,
-                              ),
-                              child: _PhoneStep(
-                                viewModel: vm,
-                                message: widget.message,
-                              ),
+                child: onPin
+                    ? CustomScrollView(
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _PinStep(
+                              viewModel: vm,
+                              showInline: _showInline,
                             ),
-                    ),
-                  ],
-                ),
+                          ),
+                        ],
+                      )
+                    : CenteredScroll(
+                        child: _PhoneStep(
+                          viewModel: vm,
+                          message: widget.message,
+                        ),
+                      ),
               ),
             ),
           );
@@ -134,12 +132,14 @@ class _PhoneStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const BrandLogo(size: 52),
+        const Center(child: BrandLogo(size: 56)),
         const SizedBox(height: 24),
         const Text(
           'Bon retour',
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
@@ -148,7 +148,11 @@ class _PhoneStep extends StatelessWidget {
         ),
         if (message != null) ...[
           const SizedBox(height: 8),
-          Text(message!, style: const TextStyle(color: AppColors.primaryDark)),
+          Text(
+            message!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.primaryDark),
+          ),
         ],
         const SizedBox(height: 28),
         const Text(
@@ -209,7 +213,7 @@ class _PhoneStep extends StatelessWidget {
             ),
           ),
         ),
-        const Spacer(),
+        const SizedBox(height: 16),
         Center(
           child: TextButton(
             onPressed: () => offAll(Routes.register),
