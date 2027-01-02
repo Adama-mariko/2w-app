@@ -201,22 +201,24 @@ class _Shortcuts extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = <Widget>[
       ShortcutTile(
-        icon: Icons.qr_code_scanner_rounded,
+        icon: Icons.qr_code_scanner,
+        dark: true,
         label: 'Payer\nQR code',
         onTap: () => onOpen(Routes.payScan),
       ),
       ShortcutTile(
-        icon: Icons.keyboard_alt_outlined,
+        icon: Icons.keyboard_outlined,
+        dark: true,
         label: 'Saisie\nID',
         onTap: () => onOpen(Routes.payEnterId),
       ),
       ShortcutTile(
-        icon: Icons.bar_chart_rounded,
+        icon: Icons.insert_chart_outlined,
         label: 'Budget',
         onTap: () => onOpen(Routes.budget),
       ),
       ShortcutTile(
-        icon: Icons.swap_horiz_rounded,
+        icon: Icons.swap_horiz,
         label: 'Transférer',
         badge: 'Indisponible',
         onTap: () {},
@@ -229,7 +231,7 @@ class _Shortcuts extends StatelessWidget {
           onTap: onMerchantSpace,
         ),
       ShortcutTile(
-        icon: Icons.ios_share_rounded,
+        icon: Icons.share_outlined,
         label: 'Partager\nQR code',
         onTap: () => onOpen(Routes.merchantQr),
       ),
@@ -239,9 +241,9 @@ class _Shortcuts extends StatelessWidget {
       crossAxisCount: 3,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 0.95,
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.05,
       children: tiles,
     );
   }
