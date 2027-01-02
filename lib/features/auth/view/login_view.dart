@@ -14,7 +14,7 @@ import '../repositories/auth_repository.dart';
 import '../view_model/login_view_model.dart';
 import '../widgets/auth_message.dart';
 import '../widgets/phone_field.dart';
-import '../widgets/pin_sheet.dart';
+import '../widgets/pin_entry.dart';
 
 /// Écran 4 : « Bon retour » en deux étapes : le numéro, puis le code PIN.
 class LoginView extends StatefulWidget {
@@ -95,24 +95,11 @@ class _LoginViewState extends State<LoginView> {
             child: Scaffold(
               body: SafeArea(
                 // Défilable : le clavier système ou un petit écran ne coupent rien.
-                child: onPin
-                    ? CustomScrollView(
-                        slivers: [
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: _PinStep(
-                              viewModel: vm,
-                              showInline: _showInline,
-                            ),
-                          ),
-                        ],
-                      )
-                    : CenteredScroll(
-                        child: _PhoneStep(
-                          viewModel: vm,
-                          message: widget.message,
-                        ),
-                      ),
+                child: CenteredScroll(
+                  child: onPin
+                      ? _PinStep(viewModel: vm, showInline: _showInline)
+                      : _PhoneStep(viewModel: vm, message: widget.message),
+                ),
               ),
             ),
           );
@@ -228,7 +215,7 @@ class _PhoneStep extends StatelessWidget {
   }
 }
 
-/// Étape 2 : le code PIN sur la feuille noire, sans bouton (la connexion part au 4e chiffre).
+/// Étape 2 : le code PIN au clavier du téléphone, sans bouton (la connexion part au 4e chiffre).
 class _PinStep extends StatelessWidget {
   const _PinStep({required this.viewModel, required this.showInline});
 
@@ -241,72 +228,68 @@ class _PinStep extends StatelessWidget {
     final inlineError = error != null && showInline(error);
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 24, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: const ValueKey('login_change_phone'),
-              onPressed: viewModel.isLoading ? null : viewModel.changePhone,
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: Text(
-                formatInternationalPhone(toInternationalPhone(viewModel.phone)),
-              ),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                padding: EdgeInsets.zero,
-              ),
-            ),
+        const BrandLogo(size: 56),
+        const SizedBox(height: 24),
+        const Text(
+          'Votre code PIN',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: BrandLogo(size: 52),
-          ),
+        const SizedBox(height: 8),
+        const Text(
+          'Saisissez vos 4 chiffres.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
         ),
-        const Spacer(),
-        PinSheet(
-          title: 'Votre code PIN',
+        const SizedBox(height: 16),
+        // Le numéro saisi, avec de quoi le corriger.
+        ActionChip(
+          key: const ValueKey('login_change_phone'),
+          onPressed: viewModel.isLoading ? null : viewModel.changePhone,
+          avatar: const Icon(Icons.edit_outlined, size: 16),
+          label: Text(
+            formatInternationalPhone(toInternationalPhone(viewModel.phone)),
+          ),
+          backgroundColor: const Color(0xFFF1F1F1),
+          side: BorderSide.none,
+          shape: const StadiumBorder(),
+        ),
+        const SizedBox(height: 32),
+        PinEntry(
           filled: viewModel.pin.length,
           hasError: inlineError,
           enabled: !viewModel.isLoading,
-          status: viewModel.isLoading
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: AppColors.primary,
-                  ),
-                )
-              : inlineError
-              ? Text(
-                  error.message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFFFF8A80),
-                    fontSize: 14,
-                  ),
-                )
-              : null,
           onDigit: viewModel.addDigit,
           onDelete: viewModel.deleteDigit,
         ),
-        SafeArea(
-          top: false,
-          child: Container(
-            width: double.infinity,
-            color: const Color(0xFF111111),
-            child: TextButton(
-              key: const ValueKey('login_forgot_pin'),
-              onPressed: () => push(Routes.forgotPin),
-              child: const Text(
-                'PIN oublié ?',
-                style: TextStyle(color: AppColors.primary),
-              ),
+        SizedBox(
+          height: 56,
+          child: Center(
+            child: viewModel.isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                : inlineError
+                ? AuthErrorText(error.message)
+                : null,
+          ),
+        ),
+        TextButton(
+          key: const ValueKey('login_forgot_pin'),
+          onPressed: () => push(Routes.forgotPin),
+          child: const Text(
+            'PIN oublié ?',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
