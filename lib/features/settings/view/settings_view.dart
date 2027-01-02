@@ -147,105 +147,115 @@ class _SettingsViewState extends State<SettingsView> {
           body: SafeArea(
             child: !vm.hasLoaded
                 ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                : Column(
                     children: [
-                      _ProfileCard(
-                        viewModel: vm,
-                        onTap: () => _open(Routes.profile),
-                      ),
-                      const SizedBox(height: 12),
-                      _SettingsRow(
-                        rowKey: 'row_pin',
-                        icon: Icons.lock_outline_rounded,
-                        label: 'Changer mon code PIN',
-                        onTap: () => _open(Routes.changePin),
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_notifications',
-                        icon: Icons.notifications_none_rounded,
-                        label: 'Notifications',
-                        trailing: Switch(
-                          key: const ValueKey('switch_notifications'),
-                          value: vm.notificationsEnabled,
-                          onChanged: vm.setNotifications,
-                        ),
-                        onTap: () =>
-                            vm.setNotifications(!vm.notificationsEnabled),
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_balance',
-                        icon: Icons.visibility_outlined,
-                        label: 'Masquer le solde par défaut',
-                        trailing: Switch(
-                          key: const ValueKey('switch_balance'),
-                          value: vm.balanceHidden,
-                          onChanged: vm.setBalanceHidden,
-                        ),
-                        onTap: () => vm.setBalanceHidden(!vm.balanceHidden),
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_merchant',
-                        icon: Icons.storefront_outlined,
-                        label: 'Mon compte marchand',
-                        trailing: _MerchantBadge(merchant: vm.merchant),
-                        onTap: _merchantSpace,
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_language',
-                        icon: Icons.language_rounded,
-                        label: 'Langue',
-                        value: 'Français',
-                        onTap: _language,
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_help',
-                        icon: Icons.help_outline_rounded,
-                        label: 'Aide et contact',
-                        onTap: () => openWhatsApp(
-                          'Bonjour, j\'ai besoin d\'aide sur l\'application 2W.',
-                        ),
-                      ),
-                      _SettingsRow(
-                        rowKey: 'row_terms',
-                        icon: Icons.description_outlined,
-                        label: 'Conditions d\'utilisation',
-                        onTap: () => push(
-                          Routes.comingSoon,
-                          arguments: 'Conditions d\'utilisation',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        key: const ValueKey('logout'),
-                        onPressed: vm.isSigningOut ? null : _signOut,
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.debit,
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 12,
-                          ),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
-                        icon: const Icon(Icons.logout_rounded, size: 20),
-                        label: const Text('Se déconnecter'),
-                      ),
-                      if (_version.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4),
-                          child: Text(
-                            '2W · version $_version',
-                            key: const ValueKey('app_version'),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textMuted,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                          children: [
+                            _ProfileCard(
+                              viewModel: vm,
+                              onTap: () => _open(Routes.profile),
                             ),
-                          ),
+                            const SizedBox(height: 12),
+                            _SettingsRow(
+                              rowKey: 'row_pin',
+                              icon: Icons.lock_outline_rounded,
+                              label: 'Changer mon code PIN',
+                              onTap: () => _open(Routes.changePin),
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_notifications',
+                              icon: Icons.notifications_none_rounded,
+                              label: 'Notifications',
+                              trailing: Switch(
+                                key: const ValueKey('switch_notifications'),
+                                value: vm.notificationsEnabled,
+                                onChanged: vm.setNotifications,
+                              ),
+                              onTap: () =>
+                                  vm.setNotifications(!vm.notificationsEnabled),
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_balance',
+                              icon: Icons.visibility_outlined,
+                              label: 'Masquer le solde par défaut',
+                              trailing: Switch(
+                                key: const ValueKey('switch_balance'),
+                                value: vm.balanceHidden,
+                                onChanged: vm.setBalanceHidden,
+                              ),
+                              onTap: () =>
+                                  vm.setBalanceHidden(!vm.balanceHidden),
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_merchant',
+                              icon: Icons.storefront_outlined,
+                              label: 'Mon compte marchand',
+                              trailing: _MerchantBadge(merchant: vm.merchant),
+                              onTap: _merchantSpace,
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_language',
+                              icon: Icons.language_rounded,
+                              label: 'Langue',
+                              value: 'Français',
+                              onTap: _language,
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_help',
+                              icon: Icons.help_outline_rounded,
+                              label: 'Aide et contact',
+                              onTap: () => openWhatsApp(
+                                'Bonjour, j\'ai besoin d\'aide sur l\'application 2W.',
+                              ),
+                            ),
+                            _SettingsRow(
+                              rowKey: 'row_terms',
+                              icon: Icons.description_outlined,
+                              label: 'Conditions d\'utilisation',
+                              onTap: () => push(
+                                Routes.comingSoon,
+                                arguments: 'Conditions d\'utilisation',
+                              ),
+                            ),
+                          ],
                         ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton.icon(
+                              key: const ValueKey('logout'),
+                              onPressed: vm.isSigningOut ? null : _signOut,
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.debit,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                                textStyle: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              icon: const Icon(Icons.logout_rounded, size: 20),
+                              label: const Text('Se déconnecter'),
+                            ),
+                            if (_version.isNotEmpty)
+                              Text(
+                                '2W · version $_version',
+                                key: const ValueKey('app_version'),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
           ),

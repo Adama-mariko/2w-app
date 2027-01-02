@@ -37,7 +37,7 @@ class _ProfileViewState extends State<ProfileView> {
           auth: sl<AuthRepository>(),
           home: sl<HomeRepository>(),
           repository: sl<ProfileRepository>(),
-          photos: sl<PhotoService>(),
+          photos: SystemCameraPhotoService(),
         );
     _viewModel.load();
   }
@@ -57,42 +57,6 @@ class _ProfileViewState extends State<ProfileView> {
       ).showSnackBar(const SnackBar(content: Text('Profil enregistré.')));
       Get.back<void>();
     }
-  }
-
-  Future<void> _photoMenu() async {
-    final vm = _viewModel;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const ValueKey('photo_take'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Prendre une photo'),
-              onTap: () => Navigator.of(context).pop('take'),
-            ),
-            if (vm.hasPhoto)
-              ListTile(
-                key: const ValueKey('photo_remove'),
-                leading: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: AppColors.debit,
-                ),
-                title: const Text(
-                  'Supprimer la photo',
-                  style: TextStyle(color: AppColors.debit),
-                ),
-                onTap: () => Navigator.of(context).pop('remove'),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (choice == 'take') await vm.takePhoto();
-    if (choice == 'remove') vm.removePhoto();
   }
 
   @override
@@ -156,7 +120,7 @@ class _ProfileViewState extends State<ProfileView> {
                         child: InkWell(
                           key: const ValueKey('photo_button'),
                           customBorder: const CircleBorder(),
-                          onTap: vm.isSaving ? null : _photoMenu,
+                          onTap: vm.isSaving ? null : vm.takePhoto,
                           child: const Padding(
                             padding: EdgeInsets.all(8),
                             child: Icon(
@@ -171,7 +135,19 @@ class _ProfileViewState extends State<ProfileView> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              if (vm.hasPhoto)
+                Center(
+                  child: TextButton(
+                    key: const ValueKey('photo_remove'),
+                    onPressed: vm.isSaving ? null : vm.removePhoto,
+                    child: const Text(
+                      'Supprimer la photo',
+                      style: TextStyle(color: AppColors.debit),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: 12),
               Text(
                 vm.cleanName.isEmpty ? profile.name : vm.cleanName,
                 textAlign: TextAlign.center,

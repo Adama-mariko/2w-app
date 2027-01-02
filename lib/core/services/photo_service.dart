@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 
 import '../camera/camera_capture_view.dart';
 import '../camera/capture_guide.dart';
@@ -76,5 +77,29 @@ class CameraPhotoService implements PhotoService {
     if (shot == null) return null;
     // Le décodage d'une grande photo est lent : hors du fil d'affichage.
     return compute(_run, _Job(shot.bytes, shot.frame, shot.view));
+  }
+}
+
+Uint8List _compressPlain(Uint8List bytes) => compressToJpeg(bytes);
+
+/// Ouvre l'appareil photo du téléphone (sa propre application, caméra avant de préférence)
+/// sans cadre de visée : pour la photo de profil. La photo est rendue en JPEG léger.
+class SystemCameraPhotoService implements PhotoService {
+  SystemCameraPhotoService({ImagePicker? picker})
+    : _picker = picker ?? ImagePicker();
+
+  final ImagePicker _picker;
+
+  @override
+  Future<Uint8List?> capture(CaptureGuide guide) async {
+    final shot = await _picker.pickImage(
+      source: ImageSource.camera,
+      preferredCameraDevice: CameraDevice.front,
+      maxWidth: maxPhotoSide.toDouble(),
+      maxHeight: maxPhotoSide.toDouble(),
+      imageQuality: photoQuality,
+    );
+    if (shot == null) return null;
+    return compute(_compressPlain, await shot.readAsBytes());
   }
 }
