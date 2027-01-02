@@ -452,14 +452,15 @@ void main() {
       );
     });
 
-    testWidgets('l\'appareil photo ouvre la caméra selfie', (tester) async {
+    testWidgets('toucher l\'appareil photo l\'ouvre directement', (
+      tester,
+    ) async {
       photos.next = jpeg(width: 100, height: 100);
       await show(tester);
 
-      await tester.tap(find.byKey(const ValueKey('photo_button')));
-      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('photo_remove')), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('photo_take')));
+      // Un seul geste : l'appareil photo s'ouvre, sans menu intermédiaire.
+      await tester.tap(find.byKey(const ValueKey('photo_button')));
       await tester.pumpAndSettle();
 
       expect(photos.calls, [CaptureGuide.selfie]);
@@ -480,8 +481,6 @@ void main() {
       repo.avatar = jpeg(width: 40, height: 40);
       await show(tester);
 
-      await tester.tap(find.byKey(const ValueKey('photo_button')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('photo_remove')));
       await tester.pumpAndSettle();
 
