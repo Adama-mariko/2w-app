@@ -37,7 +37,7 @@ class _ProfileViewState extends State<ProfileView> {
           auth: sl<AuthRepository>(),
           home: sl<HomeRepository>(),
           repository: sl<ProfileRepository>(),
-          photos: sl<PhotoService>(),
+          photos: SystemCameraPhotoService(),
         );
     _viewModel.load();
   }
